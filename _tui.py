@@ -85,7 +85,7 @@ class About(ModalScreen):
 
     def compose(self):
         with VerticalScroll():
-            yield Static(f"pyencase {__version__}")
+            yield Static(f"pyencase-cli {__version__}")
             yield Static(
                 "        ▄▄\n"
                 "  ▄▄    ██    ▄\n"
@@ -154,7 +154,7 @@ class Panel(App):
     #actions { height: 3; background: $surface; align: right middle; }
     Button { min-width: 10; margin-right: 1; background: $panel; color: $text; }
     #close-about { width: 16; margin: 1 7 0 7; }
-    Button:focus, #primary:focus, #index:focus, #load:focus, #save-token:focus, #remember:focus,
+    Button:focus, #primary:focus, #index:focus, #load:focus, #save-token:focus, #remember:focus, #confirm-test:focus,
     CollapsibleTitle:focus { background: $accent; color: auto; text-style: bold underline; }
     #primary { background: $primary; color: auto; }
     #primary.danger { background: $error; }
@@ -163,6 +163,7 @@ class Panel(App):
     Input, Checkbox { width: 100%; }
     #index, #load, #save-token, #remember, #token, #confirm { height: 1; border: none; margin: 0; padding: 0 1; }
     #token-actions { height: 1; }
+    #confirm-test { height: auto; border: none; margin: 0; padding: 0 1; color: $text-accent; }
     #token-actions Button { margin-right: 1; }
     #token:focus, #confirm:focus {
         background: $panel;
@@ -227,6 +228,7 @@ class Panel(App):
                     yield Button("Сохранить токен сейчас", id="save-token")
                     yield Button("Загрузить токен", id="load")
                 yield Checkbox("Сохранить после успешной отправки", id="remember")
+                yield Checkbox("Подтверждаю", id="confirm-test")
                 yield Static(id="phrase", markup=False)
                 yield Input(placeholder="Введи строку подтверждения", id="confirm")
                 yield Static(id="preview", markup=False)
@@ -254,7 +256,7 @@ class Panel(App):
     def refresh_brand(self):
         name = self.project.get("name", self.root.name)
         symbol = {"christmas": "★ ", "new-year": "❄ "}.get(self.theme, "❯_")
-        title = Text(f"{symbol}  pyencase  {__version__}    │    {name}   {self.project.get('version', '')}    │    "
+        title = Text(f"{symbol}  pyencase-cli  {__version__}    │    {name}   {self.project.get('version', '')}    │    "
                      + (self.index if self.publishing else "ПРОЕКТ"))
         if self.theme in ("christmas", "new-year"):
             christmas = self.theme == "christmas"
@@ -335,6 +337,7 @@ class Panel(App):
         for field in ("token", "confirm"):
             self.query_one("#" + field, Input).value = ""
         self.query_one("#remember", Checkbox).value = False
+        self.query_one("#confirm-test", Checkbox).value = False
 
     def go(self, step, log=False):
         r = self.release
@@ -352,8 +355,11 @@ class Panel(App):
         self.query_one("#pane").scroll_home(animate=False)
         self.query_one("#preview", Static).update("")
         sending = self.publishing and step == 5 and not log
-        for widget in ("token", "remember", "token-actions", "phrase", "confirm"):
+        for widget in ("token", "remember", "token-actions"):
             self.query_one("#" + widget).display = sending
+        self.query_one("#confirm-test").display = sending and self.index == "TestPyPI"
+        for widget in ("phrase", "confirm"):
+            self.query_one("#" + widget).display = sending and self.index == "PyPI"
         self.query_one("#index").display = self.publishing and step in (0, 5) and not log
         self.query_one("#index", Button).label = f"Индекс: {self.index}  ⇄"
         self.query_one("#stars").display = self.publishing and step == 6 and not log
@@ -416,7 +422,10 @@ class Panel(App):
                     details += "\nСначала пройди шаги 03–05."
                 elif self.index in self.uploaded:
                     details += "\nЗагрузка уже выполнена. Дальше — сверка файлов."
-                self.query_one("#phrase", Static).update(f"Для отправки введи: {r.confirmation(self.index)}")
+                if self.index == "TestPyPI":
+                    self.query_one("#confirm-test", Checkbox).label = f"Подтверждаю: {r.confirmation(self.index)}"
+                else:
+                    self.query_one("#phrase", Static).update(f"Для отправки введи: {r.confirmation(self.index)}")
             else:
                 primary = "Сверить SHA-256"
                 details = r.url(self.index)
@@ -536,7 +545,13 @@ class Panel(App):
                 return
             if step == 5 and index not in self.uploaded:
                 token = self.query_one("#token", Input).value.strip()
-                confirmation = self.query_one("#confirm", Input).value
+                if index == "TestPyPI":
+                    if not self.query_one("#confirm-test", Checkbox).value:
+                        self.message("Проверь имя и версию и поставь флажок подтверждения TestPyPI.", True)
+                        return
+                    confirmation = r.confirmation(index)
+                else:
+                    confirmation = self.query_one("#confirm", Input).value
                 remember = self.query_one("#remember", Checkbox).value
                 if remember:
                     try:

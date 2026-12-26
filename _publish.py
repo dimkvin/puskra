@@ -43,14 +43,17 @@ def upload_failure(output, code):
     reasons = (
         (("file already exists", "already been used", "filename has already", "cannot be reused"),
          "Имя файла уже использовано. Сверь файлы на шаге 07."),
-        (("too similar", "prohibited", "not allowed to use", "reserved name"),
+        (("too similar", "why-isnt-my-desired-project-name-available"),
+         "Имя слишком похоже на другой проект. При сравнении PyPI убирает дефисы, точки и подчёркивания."),
+        (("prohibited", "isn't allowed.", "not allowed to use", "reserved name"),
          "Индекс не разрешает это имя проекта. Проверь правила названий."),
-        (("verified email", "verify your email", "unverified email"),
+        (("verified email", "verified primary email", "verify your email", "unverified email"),
          "Подтверди почту в аккаунте выбранного индекса."),
-        (("not allowed to upload", "not authorized to upload", "does not have permission"),
+        (("not allowed to upload", "isn't allowed to upload", "not authorized to upload", "does not have permission"),
          "У аккаунта или токена нет прав на этот проект."),
         (("invalid or non-existent authentication", "invalid api token", "invalid token"),
          "Индекс отклонил токен. Проверь, что он выдан на выбранном сайте и скопирован полностью."),
+        (("description failed to render",), "Индекс не смог отобразить README. Проверь разметку и тип документа."),
         (("invaliddistribution", "invalid metadata", "invalid classifier", "invalid value for"),
          "Ошибка метаданных пакета. Проверь pyproject.toml и классификаторы."),
         (("certificate_verify_failed", "sslerror"), "Ошибка TLS. Проверь системное время и сертификаты."),
@@ -133,7 +136,8 @@ class Release:
         # Не наследуем адреса репозиториев и учётные данные из настроек Twine.
         env = {k: v for k, v in os.environ.items() if not k.startswith("TWINE_")}
         if token:
-            env.update(TWINE_USERNAME="__token__", TWINE_PASSWORD=token)
+            # Keep long server diagnostics intact for the local allow-list matcher.
+            env.update(TWINE_USERNAME="__token__", TWINE_PASSWORD=token, COLUMNS="512")
         self.log.append(mask_secrets(" ".join(map(str, args))))
         result = subprocess.run(args, cwd=cwd or self.root, env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
@@ -243,6 +247,6 @@ class Release:
         if not self.checked or not self.tested or confirmation != self.confirmation(index):
             raise ValueError("Пройди проверку и тест, затем введи точную строку подтверждения.")
         validate_token(token)
-        self.command([*PYTHON, "twine", "upload", "--non-interactive", "--disable-progress-bar",
+        self.command([*PYTHON, "twine", "upload", "--non-interactive", "--disable-progress-bar", "--verbose",
                       "--config-file", os.devnull, "--repository-url", INDEXES[index][1],
                       *self.verified_paths()], token=token)

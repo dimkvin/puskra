@@ -1,5 +1,5 @@
 [project]
-name = "pyencase"
+name = "pyencase-cli"
 version = "0.3.0"
 description = "Запуск, сборка и публикация Python-проектов / Run, build and publish Python projects with uv"
 readme = "README.md"

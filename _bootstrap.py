@@ -51,6 +51,7 @@ LEVEL_ENV = 2
 
 COMMAND_LEVELS = {
     "help": LEVEL_NONE,
+    "init": LEVEL_NONE,
     "HELP": LEVEL_NONE,
     "НЕГР": LEVEL_NONE,
     "pack_code": LEVEL_NONE,

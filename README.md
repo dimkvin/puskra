@@ -1,5 +1,5 @@
 <p align="center"><img src="https://raw.githubusercontent.com/dimkvin/pyencase/main/docs/pyencase.svg" width="112" alt="pyencase"></p>
-<h1 align="center">pyencase</h1>
+<h1 align="center">pyencase-cli</h1>
 <p align="center">
   <strong>От первого запуска Python-проекта до установщика</strong><br>
   Run Python projects from source and build native packages for Linux, Windows and macOS.<br>
@@ -23,6 +23,8 @@ pyencase проверит Git-подмодули, найдёт или скача
 *Run from the directory containing `pyproject.toml`. The launcher prepares the environment automatically. Use `pyencase run -- --help` to pass arguments to the app. Only run projects you trust.*
 
 ## Установка / Installation
+
+Перед первым выпуском на PyPI мы переименовали пакет `pyencase` в **`pyencase-cli`**, чтобы его не путали с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов. Команда и импорт `pyencase`, секция `[tool.pyencase]` и путь подмодуля остались прежними.
 
 **Отдельная команда** (Git и [uv](https://docs.astral.sh/uv/getting-started/installation/)). uv установит pyencase в отдельное окружение со своим Python, не меняя системные пакеты:
 
@@ -71,7 +73,7 @@ python3 -m tools.pyencase run
 Установи дополнительные зависимости интерфейса в окружение инструментов с Python 3.11+:
 
 ```bash
-uv tool install --managed-python --python 3.13 "pyencase[tui] @ git+https://github.com/dimkvin/pyencase.git"
+uv tool install --managed-python --python 3.13 "pyencase-cli[tui] @ git+https://github.com/dimkvin/pyencase.git"
 ```
 
 Для разработки самого pyencase из его каталога: `uv run --managed-python --isolated --extra tui pyencase publish`.
@@ -91,7 +93,7 @@ pyencase publish   # сразу перейти к мастеру
 3. **Сборка.** `uv build --managed-python` создаёт wheel и sdist в новой временной папке. Wheel устанавливается напрямую, sdist позволяет пересобрать пакет из исходников. Для сборки и теста мастер использует только Python под управлением uv. Если uv отсутствует, pyencase скачает его в пользовательский кэш. Для работы без сети подготовь uv, его Python и зависимости заранее и задай `UV_OFFLINE=1` (запросы к индексам и отправка через Twine — отдельные сетевые действия).
 4. **Проверка.** Раскрой оба списка и прочитай их. Мастер проверяет имена файлов и наличие лицензии, а `twine check --strict` проверяет описание. Это не проверка содержимого на все возможные секреты.
 5. **Установка.** Временное окружение проверяет установку wheel, зависимости и импорт консольных точек входа. Приложение отдельно проверь вручную.
-6. **Отправка.** [TestPyPI](https://test.pypi.org/) и [PyPI](https://pypi.org/) требуют отдельных аккаунтов и API-токенов. Выбери индекс, введи его токен и напечатай показанную строку с именем и версией. Только кнопка «Отправить» вызывает `twine upload`. Хранение токена в системном хранилище добровольное, отдельно для каждого проекта и индекса.
+6. **Отправка.** [TestPyPI](https://test.pypi.org/) и [PyPI](https://pypi.org/) требуют отдельных аккаунтов и API-токенов. Для TestPyPI проверь имя и версию и поставь флажок подтверждения. Для PyPI введи показанную строку вручную. Только кнопка «Отправить» вызывает `twine upload`. Хранение токена добровольное, отдельно для каждого проекта и индекса.
 7. **Результат.** При успехе мастер сверяет SHA-256 обоих файлов на сайте. Если индекс обновляется, повтори сверку. При ошибке загрузки проверь страницу версии: один файл мог уже попасть в индекс. Заменить опубликованный файл нельзя.
 
 На шаге 06 **Сохранить токен сейчас** записывает токен в системное хранилище и проверяет чтение без обращения к индексу. Флажок **Сохранить после успешной отправки** откладывает запись до успеха Twine. Кнопка **Загрузить токен** читает запись для выбранного индекса и проекта. При смене индекса или переходе в журнал поля токена и подтверждения очищаются.
@@ -99,6 +101,16 @@ pyencase publish   # сразу перейти к мастеру
 **F4 → Копировать** копирует журнал. **Сохранить .log** создаёт отдельный `output/pyencase-session-….log`. Если буфер обмена недоступен, кнопка копирования также сохранит файл. Для отправки журнал показывает код HTTP, если Twine его сообщил, и подсказку вместо сырого вывода с возможными секретами. Перед пересылкой проверь пути и личные данные.
 
 *Install the optional `tui` extra. Run `pyencase tui` for the dashboard or `pyencase publish` for the guided release process. TestPyPI is selected by default. Only the explicit upload button sends files.*
+
+## Новый проект / New project
+
+```bash
+pyencase init my-app
+cd my-app
+pyencase run
+```
+
+`init` создаёт `main.py`, `pyproject.toml`, `README.md` и `.gitignore`. Если папка уже есть, команда остановится. Окружение подготовит первый `run`. Идею стартового шаблона подсказал [py-encase](https://github.com/nanigashi-uji/py-encase); здесь она реализована с нуля для uv.
 
 ## Запуск модуля или скрипта / Run from source
 

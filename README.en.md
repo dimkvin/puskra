@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/pyencase.svg" width="112" alt="pyencase"></p>
-<h1 align="center">pyencase</h1>
+<h1 align="center">pyencase-cli</h1>
 <p align="center">
   <strong>From a fresh checkout to a native installer</strong><br>
   <a href="README.md">Русская версия</a> ·
@@ -14,6 +14,8 @@
 pyencase prepares Python environments, runs applications from source and builds native packages for Linux, Windows and macOS. It supports Qt resource generation, Nuitka, PyInstaller and multiple build targets. [DiskStream](https://github.com/dimkvin/DiskStream) is an example of a project using it.
 
 ## Installation
+
+Before our first PyPI release we renamed the distribution from `pyencase` to **`pyencase-cli`** to avoid confusion with [py-encase](https://github.com/nanigashi-uji/py-encase), an independent open-source tool for portable script environments. The `pyencase` command and import, `[tool.pyencase]` settings and submodule path remain unchanged.
 
 Run commands from the **application project directory**, next to its `pyproject.toml`. Only run code from repositories you trust. Dependency installation, build hooks and the application can execute arbitrary code.
 
@@ -64,7 +66,7 @@ Optional email profiles are sections of `~/.config/pyencase/emails.toml`, e.g. `
 Install the optional dependencies into your Python 3.11+ tools environment:
 
 ```bash
-uv tool install --managed-python --python 3.13 "pyencase[tui] @ git+https://github.com/dimkvin/pyencase.git"
+uv tool install --managed-python --python 3.13 "pyencase-cli[tui] @ git+https://github.com/dimkvin/pyencase.git"
 pyencase tui
 pyencase publish
 ```
@@ -78,12 +80,22 @@ The interface is in Russian. Use arrows and Enter to select a section and Tab to
 3. Build a wheel and source distribution in a fresh temporary folder with `uv build --managed-python`. Build and installation tests require uv-managed Python. Missing uv is downloaded into the user cache. For offline preparation, set `UV_OFFLINE=1` and provide uv, managed Python and cached dependencies. Index queries and Twine uploads are separate network operations. Only build trusted projects.
 4. Expand both archives and check every path. Filename warnings and `twine check --strict` cannot detect every secret.
 5. Test wheel installation, dependencies and console entry point imports in a disposable environment. This executes code.
-6. Select TestPyPI (default) or PyPI. Each requires a separate account and API token. Type the confirmation including index, name and version. Only **Отправить** sends files. Optional system keyring storage is scoped to the index and project.
+6. Select TestPyPI (default) or PyPI. Each requires a separate account and API token. For TestPyPI, review the name and version and tick the confirmation box. For PyPI, type the displayed confirmation. Only **Отправить** sends files. Optional system keyring storage is scoped to the index and project.
 7. Verify both SHA-256 digests against the index. Retry verification if necessary. After an interrupted upload, inspect the release before retrying: uploads can partially succeed and files cannot be replaced.
 
 At step 06, **Сохранить токен сейчас** saves a token to the system keyring and checks that it can be read back locally. The checkbox defers saving until Twine succeeds. **Загрузить токен** retrieves the token for the selected index and project. Switching indexes or opening the log clears the token and confirmation fields.
 
 Press **F4** and choose **Копировать** to copy the log or **Сохранить .log** to export `output/pyencase-session-….log`. Copy falls back to a file when the clipboard is unavailable. Upload diagnostics show the HTTP status when available and a hint. Raw upload output is withheld to protect secrets. Review paths and personal details before sharing.
+
+## Create a project
+
+```bash
+pyencase init my-app
+cd my-app
+pyencase run
+```
+
+`init` creates `main.py`, `pyproject.toml`, `README.md` and `.gitignore`. It refuses existing directories. The first `run` prepares the environment. The starter template was inspired by [py-encase](https://github.com/nanigashi-uji/py-encase) and implemented independently for uv.
 
 ## Run a module or script
 

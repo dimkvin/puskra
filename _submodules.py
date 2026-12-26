@@ -92,7 +92,7 @@ def sync_submodules():
     системный git, используем "git submodule update --init --recursive" (сам
     докачивает недостающее/недокачанное), иначе (git не установлен нигде в PATH) -
     то же самое через dulwich, чистый Python, внешнего git не требует (см.
-    "pip install pyencase[nogit]")"""
+    "pip install pyencase-cli[nogit]")"""
 
     project_dir = Path(str(_core.proj_conf.get("project_dir") or "."))
 
@@ -127,7 +127,7 @@ def _sync_submodules_with_dulwich(project_dir: Path) -> bool:
     except ImportError:
         shell.print(
             "В проекте есть сабмодули, а git не найден в PATH - для скачивания без "
-            'git нужен пакет dulwich: "pip install pyencase[nogit]" (или поставьте git)',
+            'git нужен пакет dulwich: "pip install pyencase-cli[nogit]" (или поставьте git)',
             shell.palette.BIRed,
             shell.fillers.warning,
         )

@@ -134,6 +134,8 @@ def test_verify_requires_both_digests(release, monkeypatch):
     ("ERROR    HTTPError: 403 Forbidden from https://test.pypi.org/legacy/\n"
      "        Invalid or non-existent authentication information.", "HTTP 403"),
     ("HTTPError: 400 Bad Request\n File already\n exists.", "уже использовано"),
+    ("INFO The name 'sample' is too similar to an existing project.\nERROR HTTPError: 400 Bad Request",
+     "слишком похоже"),
     ("HTTPError: 429 Too Many Requests", "HTTP 429"),
     ("SSLError: CERTIFICATE_VERIFY_FAILED", "TLS"),
     ("ProxyError", "прокси"),
@@ -206,9 +208,14 @@ def test_keyring_before_upload_and_export_after_failure(release, monkeypatch, tm
             await pilot.click("#index")
             await pilot.click("#load")
             assert field.value == "pypi-placeholder"
-            panel.query_one("#confirm").value = release.confirmation("TestPyPI")
+            assert not panel.query_one("#confirm").display
+            await pilot.click("#primary")
+            assert not calls
+            await pilot.click("#confirm-test")
+            assert not calls
             await pilot.click("#primary")
             assert not field.value and calls == ["TestPyPI"]
+            assert not panel.query_one("#confirm-test").value
             await pilot.press("f4")
             await pilot.click("#primary")
             await pilot.click("#secondary")
@@ -315,9 +322,13 @@ def test_terminal_navigation_and_token_isolation(release, monkeypatch):
             assert panel.query_one("#token").password
             panel.query_one("#token").value = "pypi-secret"
             panel.query_one("#confirm").value = "TestPyPI my-pkg==1.2.0"
+            panel.query_one("#confirm-test").value = True
             assert panel.index == "TestPyPI"
             await pilot.click("#index")
             assert panel.index == "PyPI"
+            assert panel.query_one("#confirm").display
+            assert not panel.query_one("#confirm-test").display
+            assert not panel.query_one("#confirm-test").value
             assert not panel.query_one("#token").value
             assert not panel.query_one("#confirm").value
             assert not panel.query_one("#remember").value

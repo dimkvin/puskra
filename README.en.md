@@ -81,6 +81,10 @@ The interface is in Russian. Use arrows and Enter to select a section and Tab to
 6. Select TestPyPI (default) or PyPI. Each requires a separate account and API token. Type the confirmation including index, name and version. Only **Отправить** sends files. Optional system keyring storage is scoped to the index and project.
 7. Verify both SHA-256 digests against the index. Retry verification if necessary. After an interrupted upload, inspect the release before retrying: uploads can partially succeed and files cannot be replaced.
 
+At step 06, **Сохранить токен сейчас** saves a token to the system keyring and checks that it can be read back locally. The checkbox defers saving until Twine succeeds. **Загрузить токен** retrieves the token for the selected index and project. Switching indexes or opening the log clears the token and confirmation fields.
+
+Press **F4** and choose **Копировать** to copy the log or **Сохранить .log** to export `output/pyencase-session-….log`. Copy falls back to a file when the clipboard is unavailable. Upload diagnostics show the HTTP status when available and a hint. Raw upload output is withheld to protect secrets. Review paths and personal details before sharing.
+
 ## Run a module or script
 
 ```bash

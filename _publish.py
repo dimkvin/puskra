@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,48 @@ INDEXES = {
     "PyPI": ("https://pypi.org", "https://upload.pypi.org/legacy/"),
 }
 PYTHON = [sys.executable, "-I", "-m"]
+
+
+def validate_token(token):
+    if not token.startswith("pypi-") or len(token) <= 5 or any(c.isspace() for c in token):
+        raise ValueError("Нужен API-токен выбранного индекса с префиксом pypi-.")
+
+
+def upload_failure(output, code):
+    """Only return known diagnostics and a numeric status, never a server echo or a credential."""
+    text = " ".join(strip_ansi(output).lower().split())
+    match = re.search(r"(?:httperror:\s*|http/\d(?:\.\d)?[\"']?\s+|http\s+)([45]\d\d)\b", text)
+    status = int(match[1]) if match else None
+    prefix = f"Twine: HTTP {status}" if status else f"Twine: код выхода {code}"
+    reasons = (
+        (("file already exists", "already been used", "filename has already", "cannot be reused"),
+         "Имя файла уже использовано. Сверь файлы на шаге 07."),
+        (("too similar", "prohibited", "not allowed to use", "reserved name"),
+         "Индекс не разрешает это имя проекта. Проверь правила названий."),
+        (("verified email", "verify your email", "unverified email"),
+         "Подтверди почту в аккаунте выбранного индекса."),
+        (("not allowed to upload", "not authorized to upload", "does not have permission"),
+         "У аккаунта или токена нет прав на этот проект."),
+        (("invalid or non-existent authentication", "invalid api token", "invalid token"),
+         "Индекс отклонил токен. Проверь, что он выдан на выбранном сайте и скопирован полностью."),
+        (("invaliddistribution", "invalid metadata", "invalid classifier", "invalid value for"),
+         "Ошибка метаданных пакета. Проверь pyproject.toml и классификаторы."),
+        (("certificate_verify_failed", "sslerror"), "Ошибка TLS. Проверь системное время и сертификаты."),
+        (("proxyerror",), "Не удалось подключиться через прокси."),
+        (("timed out", "timeouterror", "readtimeout", "connecttimeout"), "Истекло время ожидания ответа."),
+        (("connectionerror", "nameresolutionerror", "failed to establish"), "Проверь сеть и DNS."),
+    )
+    reason = next((hint for patterns, hint in reasons if any(p in text for p in patterns)), None)
+    if not reason:
+        reason = {
+            400: "Индекс не принял пакет. Проверь имя, версию и метаданные.",
+            401: "Проверь токен выбранного индекса.",
+            403: "Доступ запрещён. Проверь индекс, права токена и подтверждение почты.",
+            409: "Конфликт версии. Проверь файлы на шаге 07.",
+            413: "Превышен допустимый размер файла.",
+            429: "Слишком много запросов. Подожди перед повтором.",
+        }.get(status, "Ошибка сервера индекса." if status and status >= 500 else "Загрузка не подтверждена.")
+    return f"{prefix}. {reason}"
 
 
 @dataclass(frozen=True)
@@ -95,10 +138,12 @@ class Release:
         result = subprocess.run(args, cwd=cwd or self.root, env=env, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
         if token:
-            # Не передаём даже диагностический вывод загрузчика в интерфейс или журнал.
+            # Не сохраняем исходный вывод: он может содержать даже разбитый на строки секрет.
             if result.returncode:
-                raise RuntimeError("Twine не подтвердил загрузку. Проверь страницу версии и права токена. "
-                                   "Часть файлов уже могла загрузиться.")
+                problem = upload_failure(result.stdout, result.returncode)
+                self.log.append(problem + " Перед повторной отправкой проверь файлы на сайте.")
+                raise RuntimeError(problem)
+            self.log.append("Twine: отправка завершена. Нужна сверка SHA-256.")
             return
         output = mask_secrets(strip_ansi(result.stdout))[-8000:]
         self.log.append(output)
@@ -160,7 +205,7 @@ class Release:
             python = _env.venv_python(venv)
             uv = self.uv()
             self.command([uv, "venv", "--managed-python", venv])
-            self.command([uv, "pip", "install", "--python", python, wheel], cwd=tmp)
+            self.command([uv, "pip", "install", "--link-mode", "copy", "--python", python, wheel], cwd=tmp)
             self.command([uv, "pip", "check", "--python", python], cwd=tmp)
             self.command([python, "-I", "-c",
                           "import sys,importlib.metadata as m; d=m.distribution(sys.argv[1]); "
@@ -197,8 +242,7 @@ class Release:
     def upload(self, index, confirmation, token):
         if not self.checked or not self.tested or confirmation != self.confirmation(index):
             raise ValueError("Пройди проверку и тест, затем введи точную строку подтверждения.")
-        if not token.startswith("pypi-") or any(c.isspace() for c in token):
-            raise ValueError("Нужен API-токен выбранного индекса с префиксом pypi-.")
+        validate_token(token)
         self.command([*PYTHON, "twine", "upload", "--non-interactive", "--disable-progress-bar",
                       "--config-file", os.devnull, "--repository-url", INDEXES[index][1],
                       *self.verified_paths()], token=token)

@@ -16,12 +16,12 @@ from textual.theme import Theme
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Button, Checkbox, Collapsible, Footer, Input, OptionList, Static
 
-from . import __version__, _chime, _uv
+from . import __version__, _chime, _journal, _uv
 from ._bootstrap import READY_ENV
 from ._diag import STATE_ENV
 from ._packages import inventory
 from ._sync_screen import SyncScreen
-from ._publish import INDEXES, Release
+from ._publish import INDEXES, Release, validate_token
 
 HOME = {
     "Обзор": ("", "Проверь каталог и настройки. Команды запускаются из этого каталога."),
@@ -61,6 +61,13 @@ def system_store():
                                        "keyring.backends.SecretService", "keyring.backends.kwallet"}:
         raise RuntimeError("Нет поддерживаемого системного хранилища. Отключи сохранение и введи токен вручную.")
     return backend
+
+
+def store_token(account, token):
+    store = system_store()
+    store.set_password(account, "__token__", token)
+    if store.get_password(account, "__token__") != token:
+        raise RuntimeError("Не удалось подтвердить сохранение.")
 
 
 class About(ModalScreen):
@@ -147,14 +154,16 @@ class Panel(App):
     #actions { height: 3; background: $surface; align: right middle; }
     Button { min-width: 10; margin-right: 1; background: $panel; color: $text; }
     #close-about { width: 16; margin: 1 7 0 7; }
-    Button:focus, #primary:focus, #index:focus, #load:focus, #remember:focus,
+    Button:focus, #primary:focus, #index:focus, #load:focus, #save-token:focus, #remember:focus,
     CollapsibleTitle:focus { background: $accent; color: auto; text-style: bold underline; }
     #primary { background: $primary; color: auto; }
     #primary.danger { background: $error; }
     #primary.danger:focus { background: $error-lighten-1; color: auto; }
     #stars { color: $text-accent; text-align: center; height: 1; }
     Input, Checkbox { width: 100%; }
-    #index, #load, #remember, #token, #confirm { height: 1; border: none; margin: 0; padding: 0 1; }
+    #index, #load, #save-token, #remember, #token, #confirm { height: 1; border: none; margin: 0; padding: 0 1; }
+    #token-actions { height: 1; }
+    #token-actions Button { margin-right: 1; }
     #token:focus, #confirm:focus {
         background: $panel;
         border-left: heavy $accent;
@@ -197,6 +206,7 @@ class Panel(App):
         self.uploaded = set()
         self.confirmed = set()
         self.history = []
+        self.journal = ""
         self.frames = 0
         self.project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8")).get("project", {})
 
@@ -213,8 +223,10 @@ class Panel(App):
                         yield Static(id=f"members{i}", markup=False)
                 yield Button(id="index")
                 yield Input(placeholder="API-токен • pypi-…", password=True, id="token")
-                yield Checkbox("Сохранить в системном хранилище", id="remember")
-                yield Button("Загрузить сохранённый токен", id="load")
+                with Horizontal(id="token-actions"):
+                    yield Button("Сохранить токен сейчас", id="save-token")
+                    yield Button("Загрузить токен", id="load")
+                yield Checkbox("Сохранить после успешной отправки", id="remember")
                 yield Static(id="phrase", markup=False)
                 yield Input(placeholder="Введи строку подтверждения", id="confirm")
                 yield Static(id="preview", markup=False)
@@ -260,6 +272,10 @@ class Panel(App):
             self.query_one("#stars", Static).update(frames[self.frames % 4])
 
     def message(self, text, error=False):
+        if error and self.publishing and self.release is not None and not self.logging_view:
+            log = self.release.log
+            if not log or not log[-1].startswith(str(text)):
+                log.append(f"{self.index} · {self.step + 1:02}: {_journal.redact(str(text))}")
         self.query_one("#status", Static).set_class(error, "error").update(str(text))
 
     def show_mode(self, publish):
@@ -336,21 +352,19 @@ class Panel(App):
         self.query_one("#pane").scroll_home(animate=False)
         self.query_one("#preview", Static).update("")
         sending = self.publishing and step == 5 and not log
-        for widget in ("token", "remember", "load", "phrase", "confirm"):
+        for widget in ("token", "remember", "token-actions", "phrase", "confirm"):
             self.query_one("#" + widget).display = sending
         self.query_one("#index").display = self.publishing and step in (0, 5) and not log
         self.query_one("#index", Button).label = f"Индекс: {self.index}  ⇄"
         self.query_one("#stars").display = self.publishing and step == 6 and not log
         primary = secondary = details = ""
-        if log or (not self.publishing and step == len(HOME) - 1):
-            title, explanation = "Журнал", "F4 — открыть или закрыть журнал текущего сеанса."
-            lines = self.history + (r.log if r else [])
-            path = self.root / "output" / "pyencase.log"
-            if path.is_file():
-                with path.open("rb") as stream:
-                    stream.seek(max(0, path.stat().st_size - 10000))
-                    lines = [stream.read().decode(errors="replace"), *lines]
-            details = "\n".join(lines) or "Здесь появятся команды и результаты проверок."
+        self.showing_log = log or (not self.publishing and step == len(HOME) - 1)
+        if self.showing_log:
+            title, explanation = "Журнал", "F4 — вернуться. Перед пересылкой проверь пути и личные данные."
+            self.journal = _journal.snapshot(self.root, self.history, r)
+            details = self.journal or "Здесь появятся команды и результаты проверок."
+            if self.journal:
+                primary, secondary = "Копировать", "Сохранить .log"
         elif not self.publishing:
             title = list(HOME)[step]
             cmd, explanation = HOME[title]
@@ -420,11 +434,13 @@ class Panel(App):
             button.label = label
             button.display = bool(label)
         self.query_one("#primary").set_class(sending, "danger")
-        self.query_one("#primary").disabled = bool(self.publishing and (
+        self.query_one("#primary").disabled = bool(not self.showing_log and self.publishing and (
             (step == 3 and not r.files) or (step == 4 and not r.checked)
             or (sending and not r.tested) or (step == 6 and not r.files)))
         self.query_one("#next").display = step < count - 1 and not log
         self.query_one("#back").display = step > 0 or log
+        if self.showing_log:
+            self.call_after_refresh(self.query_one("#pane").scroll_end, animate=False)
 
     def run_cli(self, command):
         # Повторный запуск через тот же загрузчик сохраняет интерактивный ввод.
@@ -447,6 +463,18 @@ class Panel(App):
         if self.busy:
             return
         action = event.button.id
+        if self.showing_log and action in ("primary", "secondary"):
+            text = self.journal
+            try:
+                if action == "primary" and await asyncio.to_thread(_journal.copy, text):
+                    self.message("Журнал скопирован.")
+                else:
+                    path = _journal.save(self.root, text)
+                    prefix = "Буфер недоступен. " if action == "primary" else ""
+                    self.message(f"{prefix}Журнал сохранён: {path}")
+            except OSError:
+                self.message("Не удалось записать .log. Проверь права на каталог output.", True)
+            return
         if action in ("back", "next", "secondary", "index"):
             if action == "index":
                 self.index = "PyPI" if self.index == "TestPyPI" else "TestPyPI"
@@ -472,12 +500,26 @@ class Panel(App):
         r, step, index = self.release, self.step, self.index
         account = f"pyencase:{index}:{r.name}"
         try:
-            if action == "load":
-                token = await asyncio.to_thread(lambda: system_store().get_password(account, "__token__"))
-                if not token:
-                    raise ValueError("Для этого индекса и проекта токен не сохранён.")
-                self.query_one("#token", Input).value = token
-                self.message("Токен получен из системного хранилища.")
+            if action in ("load", "save-token"):
+                field = self.query_one("#token", Input)
+                if action == "save-token":
+                    token = field.value.strip()
+                    validate_token(token)
+                try:
+                    if action == "save-token":
+                        await asyncio.to_thread(store_token, account, token)
+                        self.query_one("#remember", Checkbox).value = False
+                        self.message(f"Токен сохранён и проверен в хранилище: {index} · {r.name}. Файлы не отправлены.")
+                    else:
+                        token = await asyncio.to_thread(lambda: system_store().get_password(account, "__token__"))
+                        if token:
+                            field.value = token
+                            self.message(f"Токен загружен: {index} · {r.name}.")
+                        else:
+                            field.value = ""
+                            self.message(f"Нет токена для {index} · {r.name}. Введи его и нажми «Сохранить токен сейчас».", True)
+                except Exception:
+                    self.message("Системное хранилище недоступно или заблокировано. Разблокируй его или введи токен вручную.", True)
                 return
             if step == 0:
                 self.message(await asyncio.to_thread(r.lookup, index))
@@ -496,15 +538,23 @@ class Panel(App):
                 token = self.query_one("#token", Input).value.strip()
                 confirmation = self.query_one("#confirm", Input).value
                 remember = self.query_one("#remember", Checkbox).value
-                self.clear_credentials()
                 if remember:
-                    store = await asyncio.to_thread(system_store)
+                    try:
+                        await asyncio.to_thread(system_store)
+                    except Exception:
+                        self.message("Хранилище недоступно. Сними флажок сохранения. Файлы не отправлены.", True)
+                        return
+                if confirmation != r.confirmation(index):
+                    self.message(f"Строка подтверждения должна точно совпадать: {r.confirmation(index)}", True)
+                    return
+                validate_token(token)
+                self.clear_credentials()
                 await asyncio.to_thread(r.upload, index, confirmation, token)
                 self.uploaded.add(index)
                 self.go(6)
                 if remember:
                     try:
-                        await asyncio.to_thread(store.set_password, account, "__token__", token)
+                        await asyncio.to_thread(store_token, account, token)
                     except Exception:
                         self.message("Загружено, но токен не сохранён. Сверь SHA-256.", True)
                         return
@@ -517,7 +567,7 @@ class Panel(App):
                 if self.sound:
                     _chime.play()
         except Exception as exc:
-            self.message("Не удалось прочитать системное хранилище." if action == "load" else str(exc)[-240:], True)
+            self.message(_journal.redact(str(exc))[-240:], True)
         finally:
             self.query_one("#body").disabled = self.query_one("#actions").disabled = False
             self.busy = False

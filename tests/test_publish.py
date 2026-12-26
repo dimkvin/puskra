@@ -130,6 +130,98 @@ def test_verify_requires_both_digests(release, monkeypatch):
     assert "SHA-256" in release.lookup("PyPI", verify=True)
 
 
+@pytest.mark.parametrize("response, expected", [
+    ("ERROR    HTTPError: 403 Forbidden from https://test.pypi.org/legacy/\n"
+     "        Invalid or non-existent authentication information.", "HTTP 403"),
+    ("HTTPError: 400 Bad Request\n File already\n exists.", "уже использовано"),
+    ("HTTPError: 429 Too Many Requests", "HTTP 429"),
+    ("SSLError: CERTIFICATE_VERIFY_FAILED", "TLS"),
+    ("ProxyError", "прокси"),
+    ("Unexpected error", "код выхода 2"),
+])
+def test_upload_diagnostics_never_echo_twine_output(release, monkeypatch, response, expected):
+    release.checked = release.tested = True
+    raw = response + "\npypi-private\nAuthorization: Basic not-safe\nuntrusted server echo"
+    monkeypatch.setattr(subprocess, "run", lambda args, **kw: subprocess.CompletedProcess(args, 2, raw))
+    with pytest.raises(RuntimeError) as error:
+        release.upload("TestPyPI", release.confirmation("TestPyPI"), "pypi-private")
+    for text in (str(error.value), "\n".join(release.log)):
+        assert expected in text
+        assert all(secret not in text for secret in ("pypi-private", "not-safe", "untrusted server echo"))
+
+
+def test_journal_redacts_existing_logs(tmp_path):
+    from pyencase import _journal
+
+    output = tmp_path / "output"
+    output.mkdir()
+    (output / "pyencase.log").write_text(
+        "https://user:pass@example.org/\nTWINE_PASSWORD=value\nAuthorization: Basic abc\npypi-hidden_123-", encoding="utf-8")
+    text = _journal.snapshot(tmp_path, ["safe"], None)
+    assert "safe" in text
+    assert not any(word in text for word in ("user:pass", "value", "abc", "hidden"))
+
+
+def test_keyring_before_upload_and_export_after_failure(release, monkeypatch, tmp_path):
+    pytest.importorskip("textual")
+    pytest.importorskip("keyring")
+    from pyencase import _tui
+
+    saved, copied = {}, []
+
+    class Store:
+        def set_password(self, account, user, value):
+            saved[account, user] = value
+
+        def get_password(self, account, user):
+            return saved.get((account, user))
+
+    monkeypatch.setattr(_tui, "system_store", Store)
+    monkeypatch.setattr(_tui._journal, "copy", lambda text: copied.append(text) or True)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    calls = []
+
+    def fake_upload(*args):
+        calls.append(args[0])
+        release.log.append("Twine: HTTP 403")
+        raise RuntimeError("Twine: HTTP 403")
+
+    monkeypatch.setattr(release, "upload", fake_upload)
+    release.checked = release.tested = True
+
+    async def drive():
+        panel = _tui.Panel(release.root, publish=True)
+        panel.release = release
+        async with panel.run_test(size=(80, 24)) as pilot:
+            panel.go(5)
+            await pilot.pause()
+            field = panel.query_one("#token")
+            field.value = "pypi-placeholder"
+            await pilot.click("#save-token")
+            assert saved == {("pyencase:TestPyPI:my-pkg", "__token__"): "pypi-placeholder"}
+            assert not calls
+            await pilot.click("#index")
+            await pilot.click("#load")
+            assert not field.value
+            await pilot.click("#index")
+            await pilot.click("#load")
+            assert field.value == "pypi-placeholder"
+            panel.query_one("#confirm").value = release.confirmation("TestPyPI")
+            await pilot.click("#primary")
+            assert not field.value and calls == ["TestPyPI"]
+            await pilot.press("f4")
+            await pilot.click("#primary")
+            await pilot.click("#secondary")
+            assert len(copied) == 1 and "HTTP 403" in copied[0] and "placeholder" not in copied[0]
+            path, = (tmp_path / "output").glob("pyencase-session-*.log")
+            assert path.read_text(encoding="utf-8") == copied[0] + "\n"
+            await pilot.press("f4")
+            await pilot.click("#load")
+            assert field.value == "pypi-placeholder" and calls == ["TestPyPI"]
+
+    asyncio.run(drive())
+
+
 def test_sound_is_quiet_and_optional(release, monkeypatch, tmp_path):
     import struct
     import wave

@@ -1,35 +1,36 @@
-<p align="center"><img src="https://raw.githubusercontent.com/dimkvin/pyencase/main/docs/pyencase.svg" width="112" alt="pyencase"></p>
-<h1 align="center">pyencase-cli</h1>
+<p align="center"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/puskra.svg" width="112" alt="Puskra"></p>
+<h1 align="center">✦ Puskra</h1>
 <p align="center">
-  <strong>От первого запуска Python-проекта до установщика</strong><br>
-  Run Python projects from source and build native packages for Linux, Windows and macOS.<br>
-  <a href="https://github.com/dimkvin/pyencase/blob/main/README.en.md"><strong>English guide</strong></a> ·
-  <a href="https://github.com/dimkvin/pyencase/blob/main/example_pyproject.toml">Пример конфигурации / Example</a> ·
-  <a href="https://github.com/dimkvin/pyencase/blob/main/CHANGELOG.md">Что нового / Changelog</a> ·
-  <a href="https://github.com/dimkvin/pyencase/issues">Обратная связь / Issues</a>
+  <strong>От первой искры до готового приложения.</strong><br>
+  <em>From the first spark to a shipped application.</em><br><br>
+  Создавай, запускай, собирай и распространяй Python-приложения.<br>
+  <a href="https://github.com/dimkvin/puskra/blob/main/README.en.md"><strong>English guide</strong></a> ·
+  <a href="https://github.com/dimkvin/puskra/blob/main/example_pyproject.toml">Пример конфигурации / Example</a> ·
+  <a href="https://github.com/dimkvin/puskra/blob/main/CHANGELOG.md">Что нового / Changelog</a> ·
+  <a href="https://github.com/dimkvin/puskra/issues">Обратная связь / Issues</a>
 </p>
 <p align="center">
-  <a href="https://web.tribute.tg/d/X1v"><img src="https://raw.githubusercontent.com/dimkvin/pyencase/main/docs/coffee.svg" width="196" alt="Угостить Дмитрия кофе · Поддержать через Tribute"></a>
+  <a href="https://web.tribute.tg/d/X1v"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/coffee.svg" width="196" alt="Угостить Дмитрия кофе · Поддержать через Tribute"></a>
 </p>
 
 Клонировал проект, а в нём нет окружения, зависимостей и сгенерированных форм Qt? Из каталога с `pyproject.toml` выполни:
 
 ```bash
-pyencase run
+puskra run
 ```
 
-pyencase проверит Git-подмодули, найдёт или скачает `uv`, подготовит `.venv`, обновит настроенные `.ui` и `.qrc` и запустит приложение. Для сборки есть Nuitka и PyInstaller, для распространения — `.deb`, Inno Setup и `.dmg`. Один из проектов, который использует pyencase, — [DiskStream](https://github.com/dimkvin/DiskStream).
+Puskra проверит Git-подмодули, найдёт или скачает `uv`, подготовит `.venv`, обновит настроенные `.ui` и `.qrc` и запустит приложение. Для сборки есть Nuitka и PyInstaller, для распространения — `.deb`, Inno Setup и `.dmg`. Один из проектов, который использует Puskra, — [DiskStream](https://github.com/dimkvin/DiskStream).
 
-*Run from the directory containing `pyproject.toml`. The launcher prepares the environment automatically. Use `pyencase run -- --help` to pass arguments to the app. Only run projects you trust.*
+*Run from the directory containing `pyproject.toml`. The launcher prepares the environment automatically. Use `puskra run -- --help` to pass arguments to the app. Only run projects you trust.*
 
 ## Установка / Installation
 
-Перед первым выпуском на PyPI мы переименовали пакет `pyencase` в **`pyencase-cli`**, чтобы его не путали с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов. Команда и импорт `pyencase`, секция `[tool.pyencase]` и путь подмодуля остались прежними.
+**Puskra** (Пу́скра) — «пуск» и «искра». Перед первым выпуском на PyPI мы сменили название, чтобы избежать путаницы с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов.
 
-**Отдельная команда** (Git и [uv](https://docs.astral.sh/uv/getting-started/installation/)). uv установит pyencase в отдельное окружение со своим Python, не меняя системные пакеты:
+**Отдельная команда** (Git и [uv](https://docs.astral.sh/uv/getting-started/installation/)). uv установит puskra в отдельное окружение со своим Python, не меняя системные пакеты:
 
 ```bash
-uv tool install --managed-python --python 3.13 git+https://github.com/dimkvin/pyencase.git
+uv tool install --managed-python --python 3.13 git+https://github.com/dimkvin/puskra.git
 ```
 
 Если команда не видна в PATH, выполни `uv tool update-shell` и открой новый терминал. Для панели сразу выбери вариант с `[tui]` ниже.
@@ -37,13 +38,13 @@ uv tool install --managed-python --python 3.13 git+https://github.com/dimkvin/py
 **Подмодуль проекта** (системный Python от 3.8 для загрузчика):
 
 ```bash
-git submodule add https://github.com/dimkvin/pyencase.git tools/pyencase
-python3 -m tools.pyencase run
+git submodule add https://github.com/dimkvin/puskra.git tools/puskra
+python3 -m tools.puskra run
 ```
 
-Если подмодуль уже зарегистрирован, вместо `git submodule add` выполни `git submodule update --init --recursive`. В Windows можно использовать `py -3` вместо `python3`. Для сборки добавь `tools/pyencase` в участники `[tool.uv.workspace]`, как в [примере](https://github.com/dimkvin/pyencase/blob/main/example_pyproject.toml).
+Если подмодуль уже зарегистрирован, вместо `git submodule add` выполни `git submodule update --init --recursive`. В Windows можно использовать `py -3` вместо `python3`. Для сборки добавь `tools/puskra` в участники `[tool.uv.workspace]`, как в [примере](https://github.com/dimkvin/puskra/blob/main/example_pyproject.toml).
 
-**Тема панели:** F6 открывает выбор оформления, в том числе в Git Sync. Попробуй `textual-light`, `nord`, `ansi-dark` или `ansi-light`. Вернуться к исходной палитре можно через `pyencase`. При выходе выбор сохраняется в `$XDG_CONFIG_HOME/pyencase/theme` (по умолчанию `~/.config/pyencase/theme`).
+**Тема панели:** F6 открывает выбор оформления, в том числе в Git Sync. Попробуй `textual-light`, `nord`, `ansi-dark` или `ansi-light`. Вернуться к исходной палитре можно через `puskra`. При выходе выбор сохраняется в `$XDG_CONFIG_HOME/puskra/theme` (по умолчанию `~/.config/puskra/theme`).
 
 Для праздничного оформления нажми **F6**, набери `christmas` (еловая зелень и золото) или `new-year` (зимнее небо и снежинки) и нажми Enter. На панели по **F1** тебя ждёт поздравление.
 
@@ -51,7 +52,7 @@ python3 -m tools.pyencase run
 
 ## Git Sync — перенос коммитов
 
-В `pyencase tui` выбери **Git Sync → Открыть**. Нужен Git. Работай с доверенными локальными репозиториями: при checkout могут выполняться настроенные Git-фильтры.
+В `puskra tui` выбери **Git Sync → Открыть**. Нужен Git. Работай с доверенными локальными репозиториями: при checkout могут выполняться настроенные Git-фильтры.
 
 1. Слева укажи каталог источника, справа — назначения. Можно указать один каталог дважды. Кнопка **Ветки ▾** показывает ветки выбранного репозитория, включая уже полученные удалённые. Введи часть имени и нажми Enter или выбери мышью. Тег или хеш можно вписать вручную. Нажми **Графы**. Внизу **A ▾** и **Б ▾** выбирают только локальные ветки назначения.
 2. Каждая колонка показывает последние 100 коммитов по первому родителю. `≈` — совпадение по `git patch-id --stable`, подсказка, а не гарантия одинакового результата. Метаданные и пробелы могут отличаться.
@@ -61,7 +62,7 @@ python3 -m tools.pyencase run
 
 **Если расходятся подмодули.** `≈` сравнивает изменения, а не всё дерево. Подмодуль записан как ссылка на конкретный коммит. Если база отличается от родителя первого патча только одной такой ссылкой и патч её меняет, появится «Проба с мостом». Она добавляет перед серией отдельный коммит, который выставляет ожидаемую ссылку. Проверь доступность этого коммита в удалённом репозитории подмодуля перед публикацией. До нажатия «Создать ветку» всё остаётся во временном клоне.
 
-Необязательный профиль почты хранится вне проекта в `~/.config/pyencase/emails.toml`. Введи название секции, например `public`, в поле профиля. Заменяются только точно совпавшие адреса авторов, текст сообщений остаётся прежним.
+Необязательный профиль почты хранится вне проекта в `~/.config/puskra/emails.toml`. Введи название секции, например `public`, в поле профиля. Заменяются только точно совпавшие адреса авторов, текст сообщений остаётся прежним.
 
 ```toml
 [public]
@@ -73,15 +74,15 @@ python3 -m tools.pyencase run
 Установи дополнительные зависимости интерфейса в окружение инструментов с Python 3.11+:
 
 ```bash
-uv tool install --managed-python --python 3.13 "pyencase-cli[tui] @ git+https://github.com/dimkvin/pyencase.git"
+uv tool install --managed-python --python 3.13 "puskra[tui] @ git+https://github.com/dimkvin/puskra.git"
 ```
 
-Для разработки самого pyencase из его каталога: `uv run --managed-python --isolated --extra tui pyencase publish`.
-Если pyencase — участник uv workspace, `python3 -m tools.pyencase upgrade --sync-only` устанавливает все extras. Затем доступны `python3 -m tools.pyencase tui` и `python3 -m tools.pyencase publish` из корня проекта.
+Для разработки самого puskra из его каталога: `uv run --managed-python --isolated --extra tui puskra publish`.
+Если puskra — участник uv workspace, `python3 -m tools.puskra upgrade --sync-only` устанавливает все extras. Затем доступны `python3 -m tools.puskra tui` и `python3 -m tools.puskra publish` из корня проекта.
 
 ```bash
-pyencase tui       # панель проекта, запуск и сборка через обычные команды
-pyencase publish   # сразу перейти к мастеру
+puskra tui       # панель проекта, запуск и сборка через обычные команды
+puskra publish   # сразу перейти к мастеру
 ```
 
 **Проверь каталог:** мастер выпускает Python-пакет из `pyproject.toml` текущей папки. Нужны статические `project.name` и `project.version`. Для первого знакомства выбери TestPyPI. Просто открыть мастер безопасно: это не отправляет пакет. Запускай сборку и установку только для доверенного кода.
@@ -90,7 +91,7 @@ pyencase publish   # сразу перейти к мастеру
 
 1. **Проект.** Проверь имя и версию. «Проверить имя» запрашивает публичный индекс. Даже если имени нет в поиске, оно может быть зарезервировано.
 2. **Метаданные.** Имя и почта автора, ссылки и README будут видны всем. Исправляй их в `pyproject.toml`, затем перезапусти мастер.
-3. **Сборка.** `uv build --managed-python` создаёт wheel и sdist в новой временной папке. Wheel устанавливается напрямую, sdist позволяет пересобрать пакет из исходников. Для сборки и теста мастер использует только Python под управлением uv. Если uv отсутствует, pyencase скачает его в пользовательский кэш. Для работы без сети подготовь uv, его Python и зависимости заранее и задай `UV_OFFLINE=1` (запросы к индексам и отправка через Twine — отдельные сетевые действия).
+3. **Сборка.** `uv build --managed-python` создаёт wheel и sdist в новой временной папке. Wheel устанавливается напрямую, sdist позволяет пересобрать пакет из исходников. Для сборки и теста мастер использует только Python под управлением uv. Если uv отсутствует, puskra скачает его в пользовательский кэш. Для работы без сети подготовь uv, его Python и зависимости заранее и задай `UV_OFFLINE=1` (запросы к индексам и отправка через Twine — отдельные сетевые действия).
 4. **Проверка.** Раскрой оба списка и прочитай их. Мастер проверяет имена файлов и наличие лицензии, а `twine check --strict` проверяет описание. Это не проверка содержимого на все возможные секреты.
 5. **Установка.** Временное окружение проверяет установку wheel, зависимости и импорт консольных точек входа. Приложение отдельно проверь вручную.
 6. **Отправка.** [TestPyPI](https://test.pypi.org/) и [PyPI](https://pypi.org/) требуют отдельных аккаунтов и API-токенов. Для TestPyPI проверь имя и версию и поставь флажок подтверждения. Для PyPI введи показанную строку вручную. Только кнопка «Отправить» вызывает `twine upload`. Хранение токена добровольное, отдельно для каждого проекта и индекса.
@@ -98,78 +99,78 @@ pyencase publish   # сразу перейти к мастеру
 
 На шаге 06 **Сохранить токен сейчас** записывает токен в системное хранилище и проверяет чтение без обращения к индексу. Флажок **Сохранить после успешной отправки** откладывает запись до успеха Twine. Кнопка **Загрузить токен** читает запись для выбранного индекса и проекта. При смене индекса или переходе в журнал поля токена и подтверждения очищаются.
 
-**F4 → Копировать** копирует журнал. **Сохранить .log** создаёт отдельный `output/pyencase-session-….log`. Если буфер обмена недоступен, кнопка копирования также сохранит файл. Для отправки журнал показывает код HTTP, если Twine его сообщил, и подсказку вместо сырого вывода с возможными секретами. Перед пересылкой проверь пути и личные данные.
+**F4 → Копировать** копирует журнал. **Сохранить .log** создаёт отдельный `output/puskra-session-….log`. Если буфер обмена недоступен, кнопка копирования также сохранит файл. Для отправки журнал показывает код HTTP, если Twine его сообщил, и подсказку вместо сырого вывода с возможными секретами. Перед пересылкой проверь пути и личные данные.
 
-*Install the optional `tui` extra. Run `pyencase tui` for the dashboard or `pyencase publish` for the guided release process. TestPyPI is selected by default. Only the explicit upload button sends files.*
+*Install the optional `tui` extra. Run `puskra tui` for the dashboard or `puskra publish` for the guided release process. TestPyPI is selected by default. Only the explicit upload button sends files.*
 
 ## Новый проект / New project
 
 ```bash
-pyencase init my-app
+puskra init my-app
 cd my-app
-pyencase run
+puskra run
 ```
 
 `init` создаёт `main.py`, `pyproject.toml`, `README.md` и `.gitignore`. Если папка уже есть, команда остановится. Окружение подготовит первый `run`. Идею стартового шаблона подсказал [py-encase](https://github.com/nanigashi-uji/py-encase); здесь она реализована с нуля для uv.
 
 ## Запуск модуля или скрипта / Run from source
 
-Команда `run` создаёт `uv.lock`, если его ещё нет. Синхронизация `uv sync --all-extras --all-packages --inexact` сохраняет дополнительные пакеты. Для повторного запуска с неизменившейся конфигурацией pyencase использует готовое окружение. Запускай только доверенные проекты: установка зависимостей и само приложение выполняют код.
+Команда `run` создаёт `uv.lock`, если его ещё нет. Синхронизация `uv sync --all-extras --all-packages --inexact` сохраняет дополнительные пакеты. Для повторного запуска с неизменившейся конфигурацией puskra использует готовое окружение. Запускай только доверенные проекты: установка зависимостей и само приложение выполняют код.
 
-По умолчанию pyencase ищет пакет с `__main__.py` или модуль `.py` по имени `[project].name` (дефис становится подчёркиванием) в `src/` и корне проекта. Запасной вариант — `main.py` в корне или `src/`. Вместо `src/` можно задать `src_path`. Для явного выбора добавь **один** вариант в `pyproject.toml`:
+По умолчанию puskra ищет пакет с `__main__.py` или модуль `.py` по имени `[project].name` (дефис становится подчёркиванием) в `src/` и корне проекта. Запасной вариант — `main.py` в корне или `src/`. Вместо `src/` можно задать `src_path`. Для явного выбора добавь **один** вариант в `pyproject.toml`:
 
 ```toml
-[tool.pyencase]
+[tool.puskra]
 run = "my_app.gui"   # python -m my_app.gui
 # run = "scripts/start.py"  # путь от корня проекта
 ```
 
 ```bash
-pyencase run -- --lang en       # аргументы приложения после --
-pyencase run --target 2         # вторая цель из [[tool.pyencase.targets]]
-pyencase run --no-terminal      # оставить ошибку в текущей консоли
+puskra run -- --lang en       # аргументы приложения после --
+puskra run --target 2         # вторая цель из [[tool.puskra.targets]]
+puskra run --no-terminal      # оставить ошибку в текущей консоли
 ```
 
-При ненулевом коде выхода приложения pyencase показывает последние сообщения `stderr` с трассировкой в отдельном терминале. **Enter** закрывает просмотр. В Linux выбирается системный терминал, в Windows — новая консоль, в macOS — Terminal. В CI, без графической сессии Linux и при прерывании через Ctrl+C новое окно не открывается. Ошибки подготовки окружения диагностирует сам загрузчик.
+При ненулевом коде выхода приложения puskra показывает последние сообщения `stderr` с трассировкой в отдельном терминале. **Enter** закрывает просмотр. В Linux выбирается системный терминал, в Windows — новая консоль, в macOS — Terminal. В CI, без графической сессии Linux и при прерывании через Ctrl+C новое окно не открывается. Ошибки подготовки окружения диагностирует сам загрузчик.
 
 *Use `run = "package.module"` or `run = "path/to/script.py"`. On failure a separate terminal shows the end of stderr. Use `--no-terminal` to suppress it.*
 
 ## Команды / Commands
 
 ```
-pyencase make             # залпом: сборка Nuitka'й + системный пакет
-pyencase build            # только сборка, без пакета
-pyencase installer        # упаковать уже готовую сборку
-pyencase flash /media/usb # скопировать готовый пакет в папку (флешку)
-pyencase doctor           # диагностика после подготовки окружения
-pyencase pack_code        # полный текстовый снимок проекта для ИИ
-pyencase unpack_code changes.patch --dry-run  # проверить Git Patch без изменений
-pyencase unpack_code changes.patch             # применить Git Patch
-pyencase vsix ms-python.vscode-pylance --platform linux-x64  # ссылка на .vsix для машины без интернета
-pyencase help             # полный список команд
+puskra make             # залпом: сборка Nuitka'й + системный пакет
+puskra build            # только сборка, без пакета
+puskra installer        # упаковать уже готовую сборку
+puskra flash /media/usb # скопировать готовый пакет в папку (флешку)
+puskra doctor           # диагностика после подготовки окружения
+puskra pack_code        # полный текстовый снимок проекта для ИИ
+puskra unpack_code changes.patch --dry-run  # проверить Git Patch без изменений
+puskra unpack_code changes.patch             # применить Git Patch
+puskra vsix ms-python.vscode-pylance --platform linux-x64  # ссылка на .vsix для машины без интернета
+puskra help             # полный список команд
 ```
 
-Если подключён git-сабмодулем внутри проекта (в `tools/pyencase`) - то же самое через
-`python -m tools.pyencase <команда>`.
+Если подключён git-сабмодулем внутри проекта (в `tools/puskra`) - то же самое через
+`python -m tools.puskra <команда>`.
 
 ## Только окружение / Environment only
 
-`upgrade` не проверяет `.gitmodules`, не запускает `git submodule update`, не генерирует Qt-файлы и не стартует приложение. Для работы нужен `pyproject.toml`. Если сам pyencase подключён как подмодуль, его файлы уже должны быть на компьютере.
+`upgrade` не проверяет `.gitmodules`, не запускает `git submodule update`, не генерирует Qt-файлы и не стартует приложение. Для работы нужен `pyproject.toml`. Если сам puskra подключён как подмодуль, его файлы уже должны быть на компьютере.
 
 ```bash
-pyencase upgrade --sync-only          # создать или освежить .venv без повышения версий
-pyencase upgrade                      # uv lock --upgrade, затем uv sync
-pyencase uv-path                      # где лежит рабочий uv, без скачивания
-python3 -m tools.pyencase upgrade --sync-only --offline --uv /media/usb/uv
+puskra upgrade --sync-only          # создать или освежить .venv без повышения версий
+puskra upgrade                      # uv lock --upgrade, затем uv sync
+puskra uv-path                      # где лежит рабочий uv, без скачивания
+python3 -m tools.puskra upgrade --sync-only --offline --uv /media/usb/uv
 ```
 
 Для Windows в PowerShell:
 
 ```powershell
-py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
+py -3 -m tools.puskra upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 ```
 
-`--uv` выбирает исполняемый файл на один запуск. Для всех команд есть переменная `PYENCASE_UV`. Используй доверенный бинарник под нужную ОС и архитектуру. Без `--offline` локальный `uv` может скачивать зависимости. С `--offline` pyencase не скачивает `uv` и передаёт `--offline` командам uv. Понадобятся подходящий Python и пакеты в кэше uv или локальном источнике. Сам `uv` не содержит пакетов проекта. Для переноса кэша см. [руководство uv](https://docs.astral.sh/uv/concepts/cache/).
+`--uv` выбирает исполняемый файл на один запуск. Для всех команд есть переменная `PUSKRA_UV`. Используй доверенный бинарник под нужную ОС и архитектуру. Без `--offline` локальный `uv` может скачивать зависимости. С `--offline` puskra не скачивает `uv` и передаёт `--offline` командам uv. Понадобятся подходящий Python и пакеты в кэше uv или локальном источнике. Сам `uv` не содержит пакетов проекта. Для переноса кэша см. [руководство uv](https://docs.astral.sh/uv/concepts/cache/).
 
 `--sync-only` не вызывает `uv lock --upgrade`, но uv может создать или актуализировать `uv.lock`, если изменился проект. Синхронизация учитывает весь workspace и extras; посторонние пакеты в `.venv` могут быть удалены. Если отсутствующий подмодуль сам указан как зависимость или участник workspace, подготовь его файлы заранее. Для Git-зависимостей самого проекта uv может потребоваться Git.
 
@@ -182,12 +183,12 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 
 1. **git-сабмодули** из `.gitmodules` на месте? Нет - `git submodule update --init
    --recursive` (не установлен git - предложит поставить).
-2. **uv** есть? Ищется в `PYENCASE_UV`, PATH, `~/.local/bin`, `~/.cargo/bin`, своём
-   кэше. Нет - скачивается с PyPI в `~/.cache/pyencase/uv` (колесо под платформу,
+2. **uv** есть? Ищется в `PUSKRA_UV`, PATH, `~/.local/bin`, `~/.cargo/bin`, своём
+   кэше. Нет - скачивается с PyPI в `~/.cache/puskra/uv` (колесо под платформу,
    сверка sha256, стандартная библиотека - **без pip, sudo и `python3-venv`**, так что
    работает и на Debian без ensurepip, где `pip install uv` запрещён PEP 668).
-3. **.venv** свежий? Хеш `pyproject.toml` + `uv.lock` + `pyproject.toml` самого pyencase
-   хранится в `.venv/.pyencase-env`. Совпал - ничего не делается (миллисекунды). Не
+3. **.venv** свежий? Хеш `pyproject.toml` + `uv.lock` + `pyproject.toml` самого puskra
+   хранится в `.venv/.puskra-env`. Совпал - ничего не делается (миллисекунды). Не
    совпал/нет .venv/сломан - `uv sync --all-extras --all-packages`: зависимости строго
    по `uv.lock`, **версии не поднимаются** (это делает только `upgrade`). Слепо
    доверять существующему `.venv` нельзя: после сбоя `python -m venv` остаётся пустой,
@@ -196,15 +197,15 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 
 Перед долгой сборкой (`make`/`build`/`installer`/`make_pyinstaller*`) отдельно
 проверяется всё, что понадобится дальше - компилятор C, `patchelf`, заголовки Python,
-`dpkg-deb` (Windows: Inno Setup любой версии - ищется в `PYENCASE_ISCC`, PATH, реестре и `Inno Setup*` в Program Files/`LocalAppData\Programs`, берётся самая новая), место на диске, `pyside6-uic/rcc`: обнаружить нехватку
-через полчаса компиляции хуже, чем сразу. Не хватает системного пакета - pyencase
+`dpkg-deb` (Windows: Inno Setup любой версии - ищется в `PUSKRA_ISCC`, PATH, реестре и `Inno Setup*` в Program Files/`LocalAppData\Programs`, берётся самая новая), место на диске, `pyside6-uic/rcc`: обнаружить нехватку
+через полчаса компиляции хуже, чем сразу. Не хватает системного пакета - puskra
 печатает точную команду (`sudo apt-get install ...`), спрашивает `[y/N]` и ставит; без
 терминала (CI) ничего не ставит, только диагноз.
 
 ### Перезапуски и диагноз вместо трассировки
 
 Каждая найденная проблема - это диагноз (что не так, что увидели, что сделать) и, если
-возможно, автоисправление. Исправили - pyencase **запускается заново с самого начала**
+возможно, автоисправление. Исправили - puskra **запускается заново с самого начала**
 и проверяет всё ещё раз (до `MAX_ROUNDS = 6` кругов), пока не дойдёт до команды или
 не упрётся в то, что сам исправить не может. Одно и то же лечение дважды не пробуется -
 по кругу оно не ходит. Что распознаётся и лечится само: нет uv, нет .venv/он сломан,
@@ -214,7 +215,7 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 объясняется: нет сети, отвергнутый токен git, кончилось место/память, `.venv` во
 владении root, слишком старый системный python.
 
-`python3 -m tools.pyencase doctor` (или `make doctor`) - отчёт о готовности машины: ОС и
+`python3 -m tools.puskra doctor` (или `make doctor`) - отчёт о готовности машины: ОС и
 менеджер пакетов, python, uv, окружение, сабмодули, все инструменты сборки с командой
 установки для отсутствующих, доступность PyPI и хостов сабмодулей. Перед отчётом загрузчик может подготовить окружение.
 
@@ -227,10 +228,10 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 
 | переменная | что делает |
 | --- | --- |
-| `PYENCASE_UV` | явный путь к uv; нерабочий - ошибка, а не тихая замена другим |
-| `PYENCASE_ISCC` | Windows: явный путь к `ISCC.exe` (Inno Setup), если он стоит в нестандартном месте |
-| `PYENCASE_UV_VERSION` | скачать именно эту версию uv, а не последнюю (CI) |
-| `PYENCASE_NO_BOOTSTRAP=1` | аварийно: выполнить команду как есть, без проверок окружения |
+| `PUSKRA_UV` | явный путь к uv; нерабочий - ошибка, а не тихая замена другим |
+| `PUSKRA_ISCC` | Windows: явный путь к `ISCC.exe` (Inno Setup), если он стоит в нестандартном месте |
+| `PUSKRA_UV_VERSION` | скачать именно эту версию uv, а не последнюю (CI) |
+| `PUSKRA_NO_BOOTSTRAP=1` | аварийно: выполнить команду как есть, без проверок окружения |
 | `UV_PROJECT_ENVIRONMENT` | другой каталог окружения (как у самого uv) |
 | `SSL_CERT_FILE`, `HTTPS_PROXY` | стандартные - учитываются при скачивании uv |
 
@@ -239,7 +240,7 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 
 ### git-сабмодули проекта
 
-`pyencase sync` - `git submodule update --init --recursive` (докачивает недостающее и
+`puskra sync` - `git submodule update --init --recursive` (докачивает недостающее и
 приводит сабмодули к зафиксированным коммитам, включая прерванные клоны). Загрузчик для `sync` использует системный Git. `upgrade` пропускает этот шаг полностью.
 
 ### .ui/.qrc всегда свежие
@@ -248,36 +249,36 @@ py -3 -m tools.pyencase upgrade --sync-only --offline --uv "E:\tools\uv.exe"
 `convert_ui`; сама `convert_ui` теперь проверяет код возврата `pyside6-uic/rcc` - раньше
 упавший или не найденный инструмент молча оставлял устаревший `ui_*.py`, а собранное
 приложение падало на старте с `AttributeError`. У проекта без
-`[tool.pyencase.convert_ui]` это не заметно вообще - см. `example_pyproject.toml`.
+`[tool.puskra.convert_ui]` это не заметно вообще - см. `example_pyproject.toml`.
 
 ### Несколько целей сборки из одного репозитория
 
-Простой проект (одно приложение) - как обычно, `[tool.pyencase]` с прямыми
+Простой проект (одно приложение) - как обычно, `[tool.puskra]` с прямыми
 icon/homename/src_path, никакого массива не нужно вовсе. Нужно НЕСКОЛЬКО целей
 (например отдельный маленький инструмент рядом с основным приложением, который
 не должен тянуть его целиком в свою сборку) - каждая цель РАВНОПРАВНЫМ
-элементом массива `[[tool.pyencase.targets]]` (см. `example_pyproject.toml`),
+элементом массива `[[tool.puskra.targets]]` (см. `example_pyproject.toml`),
 номер - просто порядок объявления, с единицы; никакая цель не отдаётся особый
 статус "основной". Команды `make`/`build`/`make_nuitka_debug`/
 `make_pyinstaller*`/`installer`/`flash` принимают позиционный аргумент - что собирать:
 
 ```
-python -m tools.pyencase build        # цель "1" (по умолчанию)
-python -m tools.pyencase build 2      # только вторая цель
-python -m tools.pyencase build все    # все цели по очереди (или "all")
+python -m tools.puskra build        # цель "1" (по умолчанию)
+python -m tools.puskra build 2      # только вторая цель
+python -m tools.puskra build все    # все цели по очереди (или "all")
 ```
 
 `make 1`/`make 2`/... в Makefile проекта - тот же номер целиком (полный
-пайплайн sync+build+installer, `pyencase make N`), если завести правило
-`%:`, передающее имя цели в `python -m tools.pyencase make $@`.
+пайплайн sync+build+installer, `puskra make N`), если завести правило
+`%:`, передающее имя цели в `python -m tools.puskra make $@`.
 
-У проекта без единого `[[tool.pyencase.targets]]` это не заметно вообще -
+У проекта без единого `[[tool.puskra.targets]]` это не заметно вообще -
 поведение без аргумента (или с "1") такое же, как у простого однопроектного
-`[tool.pyencase]`.
+`[tool.puskra]`.
 
 ### display_name - имя, которое видит пользователь
 
-`display_name` в `[tool.pyencase]` (обычно у своей цели, см. `example_pyproject.toml`) -
+`display_name` в `[tool.puskra]` (обычно у своей цели, см. `example_pyproject.toml`) -
 имя ярлыков (рабочий стол и Пуск на Windows, пункт меню приложений на Linux), заголовка
 мастера установки и "Программ и компонентов". Не задан - `homename`. Папка установки, имя
 exe/пакета и `AppId` от него не зависят: по ним обновляются уже установленные версии.
@@ -289,11 +290,11 @@ exe/пакета и `AppId` от него не зависят: по ним об�
 
 ### Сборка Nuitka: плагины, LTO, сведения о файле
 
-Всё настраивается в `[tool.pyencase.nuitka]` (см. `example_pyproject.toml`), по умолчанию
+Всё настраивается в `[tool.puskra.nuitka]` (см. `example_pyproject.toml`), по умолчанию
 выводится из уже заданного:
 
 - `python_flags` - флаги Python для Nuitka (`--python-flag=...`). По умолчанию `[-m]`:
-  pyencase передаёт Nuitka каталог `<src_path>/<modname>`, и этот флаг заставляет Nuitka
+  puskra передаёт Nuitka каталог `<src_path>/<modname>`, и этот флаг заставляет Nuitka
   запускать его `__main__.py` как `package.__main__`, аналогично `python -m package`.
   Это важно для относительных импортов `from .module import ...`. Список можно расширить
   или заменить; `[]` отключает пакетный режим, если он действительно нужен.
@@ -302,7 +303,7 @@ exe/пакета и `AppId` от него не зависят: по ним об�
 - `lto` - `"yes"` (по умолчанию, лучший код, но линковка большого проекта - десятки минут),
   `"no"` (в разы быстрее), `"auto"`.
 - `product_name`/`company_name`/`copyright` - сведения о файле (свойства exe, Info.plist). По
-  умолчанию: `display_name`, `[tool.pyencase.installer].vendor_org`, "© <год> <авторы из [project]>".
+  умолчанию: `display_name`, `[tool.puskra.installer].vendor_org`, "© <год> <авторы из [project]>".
 - `qt_translations` - переводы самой Qt в сборку (`["qtbase_ru"]`): стандартные окна Qt и меню
   полей ввода на языке программы. Nuitka кладёт их только вместе с QtWebEngine; файлы ложатся в
   `PySide6/Qt/translations` рядом с исполняемым файлом, ставит перевод сама программа.
@@ -318,7 +319,7 @@ exe/пакета и `AppId` от него не зависят: по ним об�
 компиляция пропускается и сразу идёт упаковка: упаковка упала (не было Inno Setup) - поставил,
 запустил `make` снова, и уже собранное просто упаковывается. `build` собирает всегда.
 
-Язык установщика (мастер Inno Setup, памятка в `.dmg`) - `[tool.pyencase.installer].language`,
+Язык установщика (мастер Inno Setup, памятка в `.dmg`) - `[tool.puskra.installer].language`,
 по умолчанию `"russian"`.
 
 ### Платформы: Linux, Windows, macOS
@@ -340,21 +341,21 @@ Nuitka не собирает под чужую ОС: сборка под macOS �
 
 macOS без подписи разработчика Apple: Nuitka подписывает бандл ad-hoc, после
 добавления заводских данных (`vendor_data_dirs` - рядом с исполняемым файлом, в
-`Contents/MacOS`) pyencase переподписывает его так же - иначе Apple Silicon бандл
+`Contents/MacOS`) puskra переподписывает его так же - иначе Apple Silicon бандл
 не запустит. Gatekeeper при первом запуске просит открыть программу через ПКМ ->
 «Открыть»; памятка об этом лежит внутри `.dmg` (там же ярлык на «Программы»).
-На macOS pyencase передаёт готовую иконку `.icns` напрямую в Nuitka или PyInstaller.
-Для `.ico` и `.png` он создаёт `pyencase-app.icns` в каталоге сборки
+На macOS puskra передаёт готовую иконку `.icns` напрямую в Nuitka или PyInstaller.
+Для `.ico` и `.png` он создаёт `puskra-app.icns` в каталоге сборки
 системными утилитами `sips` и `iconutil`.
 
 ### output_dir - куда класть сборку
 
 По умолчанию всё (Nuitka `--output-dir`, `.dist`, `.deb`/Inno Setup инсталлятор)
 складывается в `./output`. Переопределить - `output_dir` прямым ключом в
-`[tool.pyencase]` (см. `example_pyproject.toml`):
+`[tool.puskra]` (см. `example_pyproject.toml`):
 
 ```toml
-[tool.pyencase]
+[tool.puskra]
 output_dir = "dist"
 ```
 
@@ -375,7 +376,7 @@ output_dir = "dist"
   `args`. Без экрана по умолчанию; `--live` - на настоящем дисплее, когда важно, что
   решает оконный менеджер (разворот, размер после возврата). Код возврата - 0, 1 (упал,
   нет `run`) или число, которое вернул `run`. Работает и файлом, без остального
-  pyencase: `python _scene.py сценарий.py ...`.
+  puskra: `python _scene.py сценарий.py ...`.
 
 ```python
 def run(stage):
@@ -406,18 +407,18 @@ Git submodules автоматически не раскрывается. Есл�
 
 При `WORKTREE_DIRTY: yes` содержимое блоков `FILE` отражает рабочее дерево и может отличаться от `GIT_HEAD`. Поэтому `GIT_HEAD` — происхождение снимка, а не замена его содержимому.
 
-Файлы из `.pyencase-backup/` не попадают в снимок, даже если Git уже отслеживает их.
+Файлы из `.puskra-backup/` не попадают в снимок, даже если Git уже отслеживает их.
 Каталог также добавлен в `.gitignore`. Старые копии нужно один раз убрать из индекса,
-сохранив файлы локально: `git rm -r --cached .pyencase-backup`, затем закоммитить
+сохранив файлы локально: `git rm -r --cached .puskra-backup`, затем закоммитить
 удаление.
 
 ```bash
-pyencase pack_code
+puskra pack_code
 # скопировать содержимое project_dump.txt в чат вместе с промптом ниже
 # сохранить ответ агента в changes.patch
-pyencase unpack_code changes.patch --dry-run
+puskra unpack_code changes.patch --dry-run
 # если проверка прошла:
-pyencase unpack_code changes.patch
+puskra unpack_code changes.patch
 ```
 
 `unpack_code` принимает обычный Git-style Unified Diff и упрощённый **Context Diff** без
@@ -443,7 +444,7 @@ pyencase unpack_code changes.patch
 
 #### Если dry-run отклонил патч
 
-1. Выполни `pyencase patch_feedback changes.patch changes.patch.report.json`.
+1. Выполни `puskra patch_feedback changes.patch changes.patch.report.json`.
    Подставь путь отчёта, который напечатал `unpack_code`. Команда сверит SHA-256 и
    выведет диагностику и указанные в отчёте фрагменты. Повторяющийся вывод GNU patch
    остаётся в JSON-отчёте.
@@ -452,7 +453,7 @@ pyencase unpack_code changes.patch
 3. Сохрани исправленный патч как `changes-fixed.patch`. Проверь и примени:
 
    ```bash
-   pyencase unpack_code changes-fixed.patch --dry-run && pyencase unpack_code changes-fixed.patch
+   puskra unpack_code changes-fixed.patch --dry-run && puskra unpack_code changes-fixed.patch
    ```
 
 Если повторная проверка не прошла, используй отчёт от `changes-fixed.patch`.
@@ -467,7 +468,7 @@ pyencase unpack_code changes.patch
 При `apply_failed` сначала проверь `git status` и фактические файлы: запись могла начаться;
 не запускай тот же патч повторно вслепую.
 
-Перед запуском GNU patch pyencase проверяет пути из патча: запрещает абсолютные пути,
+Перед запуском GNU patch puskra проверяет пути из патча: запрещает абсолютные пути,
 `..`, выход за корень проекта, изменение `.git` и прохождение через символьные ссылки.
 Бинарные изменения, изменения режимов файлов и Git submodules/symlinks не поддерживаются.
 Резервное копирование и откат пока выполняются обычными средствами Git вручную.
@@ -481,10 +482,10 @@ GNU patch должен быть доступен через `PATH`:
 #### Постоянный промпт для агента
 
 Вставляй этот промпт и содержимое `project_dump.txt` в чат. Задачу передавай отдельным
-сообщением. Агент возвращает diff для `pyencase unpack_code`.
+сообщением. Агент возвращает diff для `puskra unpack_code`.
 
 ```text
-Ты работаешь с проектом по текстовому снимку pyencase.
+Ты работаешь с проектом по текстовому снимку puskra.
 Снимок — контекст исходного состояния: дерево и содержимое включённых текстовых файлов.
 Часть файлов могла быть исключена Git или фильтром бинарных файлов.
 Основную задачу получай из отдельного сообщения пользователя.
@@ -494,7 +495,7 @@ GNU patch должен быть доступен через `PATH`:
 сверяй файлы со снимком и не затирай эти изменения восстановлением содержимого только из HEAD.
 `SNAPSHOT_ID` идентифицирует состав и содержимое включённых файлов.
 
-Если пользователь передал `patch-report.json` со схемой `pyencase.patch-report.v1`,
+Если пользователь передал `patch-report.json` со схемой `puskra.patch-report.v1`,
 сначала проверь `patch_sha256`: он должен совпадать с SHA-256 приложенного исходного патча.
 При `status: rejected` исправляй только изменения, указанные в `diagnostics`.
 `matching_lines` — возможные места неоднозначного совпадения, `line_hints` — только подсказки;
@@ -522,7 +523,7 @@ GNU patch должен быть доступен через `PATH`:
 Не включай целые функции или файлы без необходимости.
 Перед возвратом проверь `git diff --check` и применение на отдельной чистой копии
 той же базы (`git apply --check` и, если доступен, GNU `patch --dry-run -p1`).
-Для pyencase дополнительно проверь `unpack_code --dry-run`; запусти относящиеся
+Для puskra дополнительно проверь `unpack_code --dry-run`; запусти относящиеся
 к изменению тесты, если среда это позволяет.
 
 Если репозиторий, сеть или Git недоступны, используй снимок как базу и **Context Diff**
@@ -568,18 +569,18 @@ diff --git a/src/calc.py b/src/calc.py
 
 ### Лог
 
-С момента, когда pyencase находит `pyproject.toml` проекта, весь вывод дублируется
-(без ANSI-цветов) в `<корень_проекта>/output/pyencase.log` - удобно смотреть, что
+С момента, когда puskra находит `pyproject.toml` проекта, весь вывод дублируется
+(без ANSI-цветов) в `<корень_проекта>/output/puskra.log` - удобно смотреть, что
 происходило, если сборка упала посреди длинного вывода Nuitka/pip.
 
 ### Тесты
 
 Лежат здесь же, в `tests/`, и проверяют именно тот код, что рядом с ними: пакет грузится
-из папки над `tests/` под именем `pyencase` (см. `tests/conftest.py`), поэтому работают
-и в отдельном клоне, и когда pyencase подключён сабмодулем в чужой проект.
+из папки над `tests/` под именем `puskra` (см. `tests/conftest.py`), поэтому работают
+и в отдельном клоне, и когда puskra подключён сабмодулем в чужой проект.
 
 ```
-python -m pytest            # из корня pyencase
+python -m pytest            # из корня puskra
 ```
 
 Нужен только `pytest`; тестам скриншота и сценария окон - ещё и PySide6 (без него пропускаются), живым
@@ -590,19 +591,19 @@ python -m pytest            # из корня pyencase
 Однофайловая portable-сборка Nuitka (без системного установщика):
 
 ```bash
-python -m tools.pyencase make_nuitka_onefile
+python -m tools.puskra make_nuitka_onefile
 ```
 
 Готовый каталог `output/portable/` содержит один исполняемый файл и рядом папки из
-`[tool.pyencase.installer].vendor_data_dirs` (например, `vendor_tools`). Копируй весь
+`[tool.puskra.installer].vendor_data_dirs` (например, `vendor_tools`). Копируй весь
 каталог на USB-накопитель; сам файл приложения собран в режиме Nuitka `--onefile`.
 
 ## Участие и лицензия / Contributing and license
 
-В [Issues](https://github.com/dimkvin/pyencase/issues) полезны ОС, версии Python и uv, команда, ожидаемый результат и минимальный пример `pyproject.toml`. Перед публикацией проверь лог на секреты. Изменения присылай через pull request с тестом. Код pyencase распространяется по [MIT](https://github.com/dimkvin/pyencase/blob/main/LICENSE); зависимости и собранные приложения сохраняют свои лицензии.
+В [Issues](https://github.com/dimkvin/puskra/issues) полезны ОС, версии Python и uv, команда, ожидаемый результат и минимальный пример `pyproject.toml`. Перед публикацией проверь лог на секреты. Изменения присылай через pull request с тестом. Код puskra распространяется по [MIT](https://github.com/dimkvin/puskra/blob/main/LICENSE); зависимости и собранные приложения сохраняют свои лицензии.
 
-*Issues and pull requests are welcome in Russian or English. Redact secrets and include a minimal example. pyencase is [MIT licensed](https://github.com/dimkvin/pyencase/blob/main/LICENSE).*
+*Issues and pull requests are welcome in Russian or English. Redact secrets and include a minimal example. puskra is [MIT licensed](https://github.com/dimkvin/puskra/blob/main/LICENSE).*
 
 <p align="center">
-  <a href="https://github.com/dimkvin"><img src="https://raw.githubusercontent.com/dimkvin/pyencase/main/docs/dk.svg" width="48" alt="Подпись автора · DK (@dimkvin)"></a>
+  <a href="https://github.com/dimkvin"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/dk.svg" width="48" alt="Подпись автора · DK (@dimkvin)"></a>
 </p>

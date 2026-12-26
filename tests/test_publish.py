@@ -8,11 +8,11 @@ import zipfile
 import pytest
 
 pytest.importorskip("packaging")
-from pyencase import _publish as pub
+from puskra import _publish as pub
 
 
 def test_workspace_inventory(tmp_path, monkeypatch):
-    from pyencase._packages import inventory
+    from puskra._packages import inventory
 
     monkeypatch.delenv("UV_PROJECT_ENVIRONMENT", raising=False)
     member = tmp_path / "tools/my pkg"
@@ -67,16 +67,16 @@ def test_missing_uv_respects_offline_and_explicit_path(release, monkeypatch):
     monkeypatch.setattr(pub._uv, "find_uv", lambda root: None)
     installs = []
     monkeypatch.setattr(pub._uv, "install_uv", lambda root: installs.append(root) or str(root / "uv"))
-    monkeypatch.delenv("PYENCASE_UV", raising=False)
+    monkeypatch.delenv("PUSKRA_UV", raising=False)
     monkeypatch.setenv("UV_OFFLINE", "1")
     with pytest.raises(ValueError, match="Автономный"):
         release.build()
     monkeypatch.delenv("UV_OFFLINE")
-    monkeypatch.setenv("PYENCASE_UV", "missing")
-    with pytest.raises(ValueError, match="PYENCASE_UV"):
+    monkeypatch.setenv("PUSKRA_UV", "missing")
+    with pytest.raises(ValueError, match="PUSKRA_UV"):
         release.build()
     assert not installs
-    monkeypatch.delenv("PYENCASE_UV")
+    monkeypatch.delenv("PUSKRA_UV")
     assert release.uv() == str(release.root / "uv")
     assert installs == [release.root]
 
@@ -153,11 +153,11 @@ def test_upload_diagnostics_never_echo_twine_output(release, monkeypatch, respon
 
 
 def test_journal_redacts_existing_logs(tmp_path):
-    from pyencase import _journal
+    from puskra import _journal
 
     output = tmp_path / "output"
     output.mkdir()
-    (output / "pyencase.log").write_text(
+    (output / "puskra.log").write_text(
         "https://user:pass@example.org/\nTWINE_PASSWORD=value\nAuthorization: Basic abc\npypi-hidden_123-", encoding="utf-8")
     text = _journal.snapshot(tmp_path, ["safe"], None)
     assert "safe" in text
@@ -167,7 +167,7 @@ def test_journal_redacts_existing_logs(tmp_path):
 def test_keyring_before_upload_and_export_after_failure(release, monkeypatch, tmp_path):
     pytest.importorskip("textual")
     pytest.importorskip("keyring")
-    from pyencase import _tui
+    from puskra import _tui
 
     saved, copied = {}, []
 
@@ -200,7 +200,7 @@ def test_keyring_before_upload_and_export_after_failure(release, monkeypatch, tm
             field = panel.query_one("#token")
             field.value = "pypi-placeholder"
             await pilot.click("#save-token")
-            assert saved == {("pyencase:TestPyPI:my-pkg", "__token__"): "pypi-placeholder"}
+            assert saved == {("puskra:TestPyPI:my-pkg", "__token__"): "pypi-placeholder"}
             assert not calls
             await pilot.click("#index")
             await pilot.click("#load")
@@ -220,7 +220,7 @@ def test_keyring_before_upload_and_export_after_failure(release, monkeypatch, tm
             await pilot.click("#primary")
             await pilot.click("#secondary")
             assert len(copied) == 1 and "HTTP 403" in copied[0] and "placeholder" not in copied[0]
-            path, = (tmp_path / "output").glob("pyencase-session-*.log")
+            path, = (tmp_path / "output").glob("puskra-session-*.log")
             assert path.read_text(encoding="utf-8") == copied[0] + "\n"
             await pilot.press("f4")
             await pilot.click("#load")
@@ -234,7 +234,7 @@ def test_sound_is_quiet_and_optional(release, monkeypatch, tmp_path):
     import wave
     pytest.importorskip("textual")
     pytest.importorskip("keyring")
-    from pyencase._tui import Panel, _chime
+    from puskra._tui import Panel, _chime
 
     with wave.open(io.BytesIO(_chime.waveform())) as audio:
         assert audio.getnchannels() == 1 and audio.getsampwidth() == 2
@@ -264,7 +264,7 @@ def test_sound_is_quiet_and_optional(release, monkeypatch, tmp_path):
 def test_holiday_themes_persist_without_resetting_wizard(release, monkeypatch, tmp_path):
     pytest.importorskip("textual")
     pytest.importorskip("keyring")
-    from pyencase._tui import Panel
+    from puskra._tui import Panel
 
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
 
@@ -287,7 +287,7 @@ def test_holiday_themes_persist_without_resetting_wizard(release, monkeypatch, t
 def test_terminal_navigation_and_token_isolation(release, monkeypatch):
     pytest.importorskip("textual")
     pytest.importorskip("keyring")
-    from pyencase._tui import Panel
+    from puskra._tui import Panel
 
     async def drive():
         panel = Panel(release.root)

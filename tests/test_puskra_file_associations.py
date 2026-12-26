@@ -1,5 +1,5 @@
 """
-Ассоциации файлов ([tool.pyencase.installer].file_associations): какие файлы открывает
+Ассоциации файлов ([tool.puskra.installer].file_associations): какие файлы открывает
 приложение - двойным щелчком (default) или только через "Открыть с помощью". Установщики
 здесь не запускаются - проверяется то, что им отдаётся (.iss, .desktop, MIME-XML).
 """
@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from pyencase import _core, _installer
+from puskra import _core, _installer
 
 ASSOCIATIONS = [
     {"extension": ".vcbl", "name": "Журнал аварий", "default": True},

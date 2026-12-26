@@ -33,7 +33,7 @@ proj_conf: dict = {}
 
 def _author_bio_from_project(project: dict) -> str:
     """Собрать текст "об авторе" из [project].authors (PEP 621 - list[{name,
-    email}]) - без отдельного дублирующего поля в [tool.pyencase]."""
+    email}]) - без отдельного дублирующего поля в [tool.puskra]."""
 
     lines = []
 
@@ -48,14 +48,14 @@ def _author_bio_from_project(project: dict) -> str:
 def proj_conf_init():
     """Инициализация конфигурации проекта - хаваем параметры из ./pyproject.toml:
     [project] (стандартные PEP 621 поля - name/version/authors/urls/...) +
-    [tool.pyencase] (всё специфичное для этого инструмента - icon/homename/
+    [tool.puskra] (всё специфичное для этого инструмента - icon/homename/
     convert_ui/...), см. example_pyproject.toml рядом с этим файлом - полный
     пример со всеми полями и комментарием на каждое.
 
     Расплющиваем обе таблицы в один плоский словарь (proj_conf["homename"], а не
-    proj_conf["tool"]["pyencase"]["homename"]) - так все обращения к proj_conf[...]
+    proj_conf["tool"]["puskra"]["homename"]) - так все обращения к proj_conf[...]
     по всему модулю остаются короткими и не знают о том, откуда именно взялось
-    значение. author_bio/author_src - исключение: их в [tool.pyencase] нет вовсе,
+    значение. author_bio/author_src - исключение: их в [tool.puskra] нет вовсе,
     они всегда ВЫВОДЯТСЯ из [project].authors/[project].urls.Author, чтобы кто
     автор проекта не приходилось писать в двух разных местах."""
 
@@ -75,9 +75,9 @@ def proj_conf_init():
                 proj_conf = {}
                 return proj_conf
 
-        shell.enable_file_log(file_toml.parent / "output" / "pyencase.log")
+        shell.enable_file_log(file_toml.parent / "output" / "puskra.log")
         # лог-файл включаем до первого же print, поэтому путь не берём из
-        # output_dir - тот читается из [tool.pyencase] чуть НИЖЕ, ещё не готов
+        # output_dir - тот читается из [tool.puskra] чуть НИЖЕ, ещё не готов
 
         shell.print(
             f"Обнаружена конфигурация проекта: {file_toml}",
@@ -93,9 +93,9 @@ def proj_conf_init():
             pyproject = tomllib.load(file)
 
         project = pyproject.get("project", {})
-        pyencase_conf = pyproject.get("tool", {}).get("pyencase", {})
+        puskra_conf = pyproject.get("tool", {}).get("puskra", {})
 
-        if not project and not pyencase_conf:
+        if not project and not puskra_conf:
             proj_conf = {}
         else:
             proj_conf = {
@@ -104,7 +104,7 @@ def proj_conf_init():
                 "description": project.get("description", ""),
                 "dependencies": project.get("dependencies", []),
                 # по ним выбираются плагины Nuitka (см. _compile.nuitka_plugins)
-                **pyencase_conf,
+                **puskra_conf,
                 "author_bio": _author_bio_from_project(project),
                 "author_names": [author["name"] for author in project.get("authors", []) if author.get("name")],
                 # для копирайта в сведениях о собранном файле (см. _compile.nuitka_version_info)
@@ -119,16 +119,16 @@ def proj_conf_init():
 
 
 def resolve_targets(spec: str) -> list[dict]:
-    """Какие цели сборки собрать - см. [[tool.pyencase.targets]] в
+    """Какие цели сборки собрать - см. [[tool.puskra.targets]] в
     example_pyproject.toml. Цели РАВНОПРАВНЫ - каждая просто элемент массива
-    [[tool.pyencase.targets]], НОМЕРА ПО ПОРЯДКУ ОБЪЯВЛЕНИЯ (targets[0] - "1",
-    targets[1] - "2", ...), поверх общих ключей САМОГО [tool.pyencase] (author_bio/
+    [[tool.puskra.targets]], НОМЕРА ПО ПОРЯДКУ ОБЪЯВЛЕНИЯ (targets[0] - "1",
+    targets[1] - "2", ...), поверх общих ключей САМОГО [tool.puskra] (author_bio/
     version/deploy_dir/output_dir/icon/... - общее на все цели разом, если
     конкретная цель явно не переопределяет ключ своим значением).
 
-    Проект БЕЗ единого [[tool.pyencase.targets]] вовсе (простой случай -
+    Проект БЕЗ единого [[tool.puskra.targets]] вовсе (простой случай -
     обратная совместимость для проектов, которым не нужно несколько целей) -
-    единственная неявная цель "1" - весь [tool.pyencase] как есть, тем же
+    единственная неявная цель "1" - весь [tool.puskra] как есть, тем же
     духом, что и раньше до появления targets.
 
     spec - "1"/"2"/... (какая ОДНА цель) или "все"/"all" (все разом, по
@@ -257,7 +257,7 @@ def do_switch_term(filename: str | Path, search_term: str, switch_term: str, max
 def display_name() -> str:
     """Имя, которое видит ПОЛЬЗОВАТЕЛЬ: ярлыки (рабочий стол, Пуск/меню приложений),
     заголовок мастера установки и "Программы и компоненты", Name= в .desktop. Ключ
-    display_name в [tool.pyencase] (обычно у своей цели - см. [[tool.pyencase.targets]]);
+    display_name в [tool.puskra] (обычно у своей цели - см. [[tool.puskra.targets]]);
     не задан - homename, как было до появления ключа. Папка установки, имя exe/пакета и
     AppId по-прежнему считаются от homename: от них зависит обновление уже
     установленных версий, а видимое имя - нет"""
@@ -368,7 +368,7 @@ def _add_venv_scripts_to_path():
     резолвят путь сами явно, не полагаясь на голое имя через PATH).
 
     Восстанавливает то, что раньше называлось fix_windows_env() и терялось при
-    переходе на нынешний venv/uv-вход (см. git-историю tools/pyencase) - тогда
+    переходе на нынешний venv/uv-вход (см. git-историю tools/puskra) - тогда
     это был отдельный ad hoc воркэраунд под конкретно designer, здесь - общий
     этап входа, для любой будущей команды тоже"""
 
@@ -423,7 +423,7 @@ def run_capture(command: str | list[str]) -> CompletedProcess[str]:
 
 
 def _output_dir() -> Path:
-    "куда класть всё, что pyencase собирает - output_dir в [tool.pyencase] (по умолчанию 'output')"
+    "куда класть всё, что puskra собирает - output_dir в [tool.puskra] (по умолчанию 'output')"
 
     return Path(str(proj_conf.get("output_dir") or "output"))
 

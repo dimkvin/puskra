@@ -2,19 +2,21 @@
 
 ## 0.3.0 — готовится к выпуску / Unreleased
 
-Изменения с [0.2.0](https://github.com/dimkvin/pyencase/commit/871f7f5).
+Изменения с [0.2.0](https://github.com/dimkvin/puskra/commit/871f7f5).
 
 ### Новые возможности
 
 - В панели появились праздничные темы `christmas` и `new-year` (F6) и необязательный тихий сигнал об успешной сборке или сверке опубликованных файлов (F1).
 
-- `pyencase run` готовит окружение и запускает модуль или скрипт. Аргументы после `--` получает приложение. При ошибке можно посмотреть traceback в отдельном терминале.
-- Пакет переименован из `pyencase` в `pyencase-cli`, чтобы избежать путаницы с [py-encase](https://github.com/nanigashi-uji/py-encase). Команда и импорт сохранены. `pyencase init my-app` создаёт новый проект.
-- `pyencase tui` открывает панель проекта с выбором темы и списком пакетов. Для панели и мастера публикации нужна дополнительная группа зависимостей `pyencase-cli[tui]`.
+- `puskra run` готовит окружение и запускает модуль или скрипт. Аргументы после `--` получает приложение. При ошибке можно посмотреть traceback в отдельном терминале.
+- Новое имя проекта — **Puskra**. `puskra init my-app` создаёт новый проект.
+- `puskra tui` открывает панель проекта с выбором темы и списком пакетов. Для панели и мастера публикации нужна дополнительная группа зависимостей `puskra[tui]`.
 - В Git Sync можно сравнить изменения в двух локальных историях, выбрать диапазон и опробовать перенос во временном клоне. Новая ветка создаётся только после подтверждения.
-- `pyencase publish` показывает метаданные и содержимое архивов, запускает проверку Twine и пробную установку. По умолчанию выбран TestPyPI. Отправка требует явного подтверждения.
+- `puskra publish` показывает метаданные и содержимое архивов, запускает проверку Twine и пробную установку. По умолчанию выбран TestPyPI. Отправка требует явного подтверждения.
 
 ### Что изменилось при обновлении
+
+- Для ранних версий из Git обнови команду и импорт на `puskra`, путь подмодуля на `tools/puskra`, настройки на `[tool.puskra]` (включая вложенные секции), префикс переменных окружения на `PUSKRA_`. Обнови `uv.lock` и окружение. Тему, звук и профили почты можно перенести в `~/.config/puskra/`. Сохранённые токены не переносятся.
 
 - `upgrade` обновляет зависимости Python без проверки подмодулей и генерации Qt. Для подмодулей используй `sync`. Опция `--sync-only` устанавливает зависимости без принудительного обновления версий.
 - `uv-path` показывает путь к uv. Для `upgrade` можно задать `--uv` и `--offline`. Заранее подготовь совместимый Python и кэш зависимостей.
@@ -24,10 +26,10 @@
 
 - The dashboard adds `christmas` and `new-year` themes (F6) and an optional chime for successful builds and published file verification (F1).
 
-- `pyencase run` prepares the environment and runs a module or script. Arguments after `--` go to the application. A separate terminal can display tracebacks.
-- Renamed the distribution from `pyencase` to `pyencase-cli` to distinguish it from [py-encase](https://github.com/nanigashi-uji/py-encase). The command and import remain unchanged. `pyencase init my-app` creates a starter project.
-- Install `pyencase-cli[tui]` to use the terminal dashboard, themes, package inventory and publishing wizard.
+- `puskra run` prepares the environment and runs a module or script. Arguments after `--` go to the application. A separate terminal can display tracebacks.
+- The project is now **Puskra**. `puskra init my-app` creates a starter project. For earlier Git installations, switch commands and imports to `puskra`, the submodule to `tools/puskra`, configuration sections to `[tool.puskra]` and environment variables to `PUSKRA_`. Refresh the lockfile and environment. Copy theme, sound and email profiles to `~/.config/puskra/` if needed. Saved tokens are not migrated.
+- Install `puskra[tui]` to use the terminal dashboard, themes, package inventory and publishing wizard.
 - Git Sync compares two local histories and previews a patch series in a temporary clone before creating a new branch on confirmation.
-- `pyencase publish` previews metadata and archive contents, checks distributions with Twine and tests installation. It defaults to TestPyPI and requires explicit confirmation to upload.
+- `puskra publish` previews metadata and archive contents, checks distributions with Twine and tests installation. It defaults to TestPyPI and requires explicit confirmation to upload.
 - `upgrade` now handles Python dependencies independently of Git submodules and Qt generation. Use `sync` for submodules and `upgrade --sync-only` to avoid requesting version upgrades. `uv-path` locates uv. `upgrade --uv` selects an executable; `--offline` requires compatible Python and cached dependencies.
 - Windows PySide6 builds include `icuuc.dll`. Debug onefile builds also embed configured utilities. macOS icon conversion uses the system tools `sips` and `iconutil`.

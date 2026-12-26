@@ -1,5 +1,6 @@
 # ---> Python
-# Локальные резервные копии pyencase.
+# Локальные резервные копии puskra.
+/.puskra-backup/
 /.pyencase-backup/
 
 # Byte-compiled / optimized / DLL files

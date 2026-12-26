@@ -37,10 +37,10 @@ from urllib import error, request
 from ._console import shell
 from ._diag import HealFailed, network_hints
 
-PATH_ENV = "PYENCASE_UV"
+PATH_ENV = "PUSKRA_UV"
 "явный путь к uv (если задан - используется в первую очередь, без проверки других мест)"
 
-VERSION_ENV = "PYENCASE_UV_VERSION"
+VERSION_ENV = "PUSKRA_UV_VERSION"
 "зафиксировать версию uv для скачивания вместо 'последней' (воспроизводимая сборка на CI)"
 
 PYPI_URL = "https://pypi.org/pypi/uv/json"
@@ -61,7 +61,7 @@ def cache_root() -> Path:
     else:
         base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
 
-    return Path(base) / "pyencase" / "uv"
+    return Path(base) / "puskra" / "uv"
 
 
 def uv_version(path: str) -> Optional[str]:
@@ -101,9 +101,9 @@ def _cached_uvs(root: Optional[Path] = None) -> List[Path]:
 
 
 def find_uv(project_root: Optional[Path] = None) -> Optional[str]:
-    """Найти РАБОЧИЙ uv: явный PYENCASE_UV, PATH, обычные места установки
+    """Найти РАБОЧИЙ uv: явный PUSKRA_UV, PATH, обычные места установки
     (pipx/официальный установщик/cargo), наш кэш, uv внутри .venv проекта (его
-    клали прежние версии pyencase). Файл, который не запускается, не считается
+    клали прежние версии puskra). Файл, который не запускается, не считается
     найденным. None - нигде нет"""
 
     explicit = os.environ.get(PATH_ENV)
@@ -117,7 +117,7 @@ def find_uv(project_root: Optional[Path] = None) -> Optional[str]:
 
     if project_root is not None:
         # install_uv использует этот каталог, если пользовательский кэш недоступен.
-        candidates += [str(path) for path in _cached_uvs(project_root / "output" / ".pyencase" / "uv")]
+        candidates += [str(path) for path in _cached_uvs(project_root / "output" / ".puskra" / "uv")]
         venv_bin = project_root / ".venv" / ("Scripts" if os.name == "nt" else "bin")
         candidates.append(str(venv_bin / _exe_name()))
 
@@ -283,12 +283,12 @@ def _explain_network_error(exc: BaseException, what: str) -> HealFailed:
 def _http_get(url: str, timeout: float = 60) -> bytes:
     "GET по HTTPS стандартной библиотекой (уважает HTTPS_PROXY/SSL_CERT_FILE) - отдельная функция ради подмены в тестах"
 
-    with request.urlopen(request.Request(url, headers={"User-Agent": "pyencase"}), timeout=timeout) as response:
+    with request.urlopen(request.Request(url, headers={"User-Agent": "puskra"}), timeout=timeout) as response:
         return response.read()
 
 
 def _release_files() -> Tuple[str, List[dict]]:
-    "версия и список файлов релиза uv на PyPI (последнего, либо зафиксированного PYENCASE_UV_VERSION)"
+    "версия и список файлов релиза uv на PyPI (последнего, либо зафиксированного PUSKRA_UV_VERSION)"
 
     pinned = os.environ.get(VERSION_ENV)
     url = f"https://pypi.org/pypi/uv/{pinned}/json" if pinned else PYPI_URL
@@ -371,7 +371,7 @@ def install_uv(project_root: Optional[Path] = None) -> str:
 
     folders = [cache_root() / version]
     if project_root is not None:
-        folders.append(project_root / "output" / ".pyencase" / "uv" / version)
+        folders.append(project_root / "output" / ".puskra" / "uv" / version)
         # запасное место, если пользовательский кэш недоступен на запись (HOME только для чтения, CI-песочница)
 
     problem = ""

@@ -1,5 +1,5 @@
 [project]
-name = "pyencase-cli"
+name = "puskra"
 version = "0.3.0"
 description = "Запуск, сборка и публикация Python-проектов / Run, build and publish Python projects with uv"
 readme = "README.md"
@@ -39,32 +39,32 @@ nogit = [
 ]
 
 [project.urls]
-Repository = "https://github.com/dimkvin/pyencase"
-Issues = "https://github.com/dimkvin/pyencase/issues"
-Documentation = "https://github.com/dimkvin/pyencase/blob/main/README.en.md"
-Changelog = "https://github.com/dimkvin/pyencase/blob/main/CHANGELOG.md"
-Security = "https://github.com/dimkvin/pyencase/security/policy"
+Repository = "https://github.com/dimkvin/puskra"
+Issues = "https://github.com/dimkvin/puskra/issues"
+Documentation = "https://github.com/dimkvin/puskra/blob/main/README.en.md"
+Changelog = "https://github.com/dimkvin/puskra/blob/main/CHANGELOG.md"
+Security = "https://github.com/dimkvin/puskra/security/policy"
 Funding = "https://web.tribute.tg/d/X1v"
 Author = "https://t.me/Dimkvin"
 
 [project.scripts]
-pyencase = "pyencase.__main__:cli_entrypoint"
+puskra = "puskra.__main__:cli_entrypoint"
 
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["pyencase"]
+packages = ["puskra"]
 # Документация и тесты из MANIFEST.in нужны только в архиве исходников.
 include-package-data = false
 # сам пакет живёт прямо в корне этого репозитория (__init__.py/__main__.py тут же,
-# без src/pyencase/ обёртки) - иначе внутреннее "python -m tools.pyencase" внутри
+# без src/puskra/ обёртки) - иначе внутреннее "python -m tools.puskra" внутри
 # проектов, где он подключён сабмодулем, перестало бы работать
-package-dir = { pyencase = "." }
+package-dir = { puskra = "." }
 
 [tool.ruff]
-# свои правила линтера, чтобы pyencase проверялся одинаково и сам по себе, и внутри
+# свои правила линтера, чтобы puskra проверялся одинаково и сам по себе, и внутри
 # любого проекта, который его подключает
 line-length = 120
 target-version = "py311"
@@ -92,10 +92,10 @@ ignore = ["E501"]
 "_console.py" = "py38"
 
 [tool.ruff.lint.isort]
-known-first-party = ["pyencase"]
-# тесты импортируют проверяемый пакет как pyencase (см. tests/conftest.py)
+known-first-party = ["puskra"]
+# тесты импортируют проверяемый пакет как puskra (см. tests/conftest.py)
 
 [tool.pytest.ini_options]
-# `python -m pytest` из корня pyencase; нужен только pytest (тестам скриншота -
+# `python -m pytest` из корня puskra; нужен только pytest (тестам скриншота -
 # ещё и PySide6, без него они пропускаются)
 testpaths = ["tests"]

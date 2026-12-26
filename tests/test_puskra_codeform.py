@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from pyencase._cli import _build_arg_parser
-from pyencase._codeform import pack_code, unpack_code
+from puskra._cli import _build_arg_parser
+from puskra._codeform import pack_code, unpack_code
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
@@ -18,8 +18,8 @@ def _init_repo(path: Path) -> Path:
     path.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(["git", "init", str(path)], capture_output=True, check=False)
     assert result.returncode == 0, result.stderr.decode(errors="replace")
-    _git(path, "config", "user.name", "Pyencase Tests")
-    _git(path, "config", "user.email", "pyencase-tests@example.invalid")
+    _git(path, "config", "user.name", "Puskra Tests")
+    _git(path, "config", "user.email", "puskra-tests@example.invalid")
     return path
 
 
@@ -41,7 +41,7 @@ def test_pack_code_uses_git_files_and_gitignore(tmp_path: Path):
 
     assert pack_code(project, dump) == 0
     text = dump.read_text(encoding="utf-8")
-    assert text.startswith("PYENCASE SNAPSHOT: 1\n")
+    assert text.startswith("PUSKRA SNAPSHOT: 1\n")
     assert "FILE: tracked.py\n" in text
     assert "version = 2" in text
     assert "last line\n" in text  # только разделитель, не содержимое файла

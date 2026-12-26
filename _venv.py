@@ -20,7 +20,7 @@ def add_commands(subparsers):
 
 
 def dispatch(argv):
-    parser = argparse.ArgumentParser(prog="pyencase")
+    parser = argparse.ArgumentParser(prog="puskra")
     add_commands(parser.add_subparsers(dest="command", required=True))
     return execute(parser.parse_args(argv))
 
@@ -33,7 +33,7 @@ def execute(args):
         if uv:
             print(Path(shutil.which(uv) or uv).absolute())
             return 0
-        print(f"Рабочий uv не найден. Кэш: {_uv.cache_root()}. Укажи PYENCASE_UV.", file=sys.stderr)
+        print(f"Рабочий uv не найден. Кэш: {_uv.cache_root()}. Укажи PUSKRA_UV.", file=sys.stderr)
         return 1
 
     if root is None:
@@ -54,10 +54,10 @@ def execute(args):
             return 1
     offline = args.offline or os.environ.get("UV_OFFLINE", "").lower() in ("1", "true", "yes")
     if not uv and offline:
-        print("Автономный режим: укажи --uv /путь/к/uv или PYENCASE_UV.", file=sys.stderr)
+        print("Автономный режим: укажи --uv /путь/к/uv или PUSKRA_UV.", file=sys.stderr)
         return 1
 
-    shell.enable_file_log(root / "output" / "pyencase.log")
+    shell.enable_file_log(root / "output" / "puskra.log")
 
     def sync():
         executable = uv or _uv.install_uv(root)

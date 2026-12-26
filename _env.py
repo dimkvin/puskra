@@ -2,7 +2,7 @@
 Окружение проекта: корень, git-сабмодули, .venv и штамп его свежести.
 
 Каждая проверка (check_*) возвращает None (всё в порядке) или Problem - с
-автоисправлением, если pyencase может починить причину сам (см. _diag). Сама по
+автоисправлением, если puskra может починить причину сам (см. _diag). Сама по
 себе проверка ничего не меняет: её зовут и лончер (_bootstrap - чинит и
 перезапускается), и `doctor` (только показывает).
 
@@ -23,7 +23,7 @@ from . import _sysdeps, _uv
 from ._console import run_tee, shell
 from ._diag import HealFailed, Problem, classify, last_lines, network_hints
 
-STAMP_NAME = ".pyencase-env"
+STAMP_NAME = ".puskra-env"
 "файл внутри .venv: хеш того, с чем окружение было синхронизировано (см. compute_stamp)"
 
 
@@ -33,9 +33,9 @@ STAMP_NAME = ".pyencase-env"
 def find_project_root(start: Path, package_dir: Path) -> Optional[Path]:
     """Корень хозяйского проекта (папка с pyproject.toml): сначала от текущей
     папки и на 1 уровень выше (как всегда искал proj_conf_init), потом от места, где
-    лежит сам pyencase (<корень>/tools/pyencase) - чтобы `make -C ...`, запуск из
+    лежит сам puskra (<корень>/tools/puskra) - чтобы `make -C ...`, запуск из
     подпапки или из IDE с другим cwd не ломали поиск. None - проекта не нашли
-    (pyencase вызвали для чего-то вне проекта - pack_code, screenshot...)"""
+    (puskra вызвали для чего-то вне проекта - pack_code, screenshot...)"""
 
     candidates = [start, start.parent, package_dir.parent.parent, package_dir.parent]
 
@@ -55,7 +55,7 @@ def _read_text(path: Path) -> str:
 
 def is_uv_managed(root: Path) -> bool:
     """Управляется ли проект через uv (есть uv.lock или [tool.uv] в pyproject.toml).
-    Проект без этого (например pip-установленный pyencase на чужом проекте)
+    Проект без этого (например pip-установленный puskra на чужом проекте)
     остаётся на прежнем поведении - окружение там не наше дело"""
 
     return (root / "uv.lock").is_file() or "[tool.uv" in _read_text(root / "pyproject.toml")
@@ -99,7 +99,7 @@ def read_gitmodules(root: Path) -> List[Tuple[str, str]]:
 def uninitialized_submodules(root: Path) -> List[str]:
     """Какие сабмодули из .gitmodules не скачаны: папки нет, она пуста или в ней нет
     .git (недокачанный/прерванный клон). Без запуска git - дёшево, зовётся на
-    каждом запуске pyencase"""
+    каждом запуске puskra"""
 
     result = []
 
@@ -190,10 +190,10 @@ def venv_python(venv: Path) -> Path:
 
 def compute_stamp(root: Path, package_dir: Path) -> str:
     """Хеш всего, от чего зависит содержимое .venv: pyproject.toml проекта, uv.lock и
-    pyproject.toml самого pyencase (он тоже член workspace - его зависимости
+    pyproject.toml самого puskra (он тоже член workspace - его зависимости
     Nuitka/PyInstaller ставятся в тот же venv)"""
 
-    digest = hashlib.sha256(b"pyencase-env-1\n")
+    digest = hashlib.sha256(b"puskra-env-1\n")
 
     for path in (root / "pyproject.toml", root / "uv.lock", package_dir / "pyproject.toml"):
         try:
@@ -256,7 +256,7 @@ def env_state(root: Path, package_dir: Path) -> str:
 
     stamp = _read_stamp(venv)
     if stamp is None:
-        return "окружение создано не pyencase (или прервано на полпути) - нет штампа синхронизации"
+        return "окружение создано не puskra (или прервано на полпути) - нет штампа синхронизации"
     if stamp != compute_stamp(root, package_dir):
         return "pyproject.toml/uv.lock изменились с прошлой синхронизации"
 
@@ -283,7 +283,7 @@ def check_venv(root: Path, package_dir: Path, *, inexact: bool = False) -> Optio
             key="uv-explicit-broken",
             title=f"{_uv.PATH_ENV}={os.environ[_uv.PATH_ENV]} - это не рабочий uv",
             details=f"Причина, по которой окружение нужно: {reason}",
-            hints=[f"Поправь путь или убери переменную ({_uv.PATH_ENV}) - тогда pyencase найдёт или скачает uv сам"],
+            hints=[f"Поправь путь или убери переменную ({_uv.PATH_ENV}) - тогда puskra найдёт или скачает uv сам"],
         )
 
     if uv is None:
@@ -375,7 +375,7 @@ def sync_venv(
         if result.returncode != 0:
             raise _sync_failure(result.output, root, package_dir, uv, options)
 
-    # run не должен удалять установленные вручную пакеты, в том числе сам pyencase.
+    # run не должен удалять установленные вручную пакеты, в том числе сам puskra.
     sync_flags = ["--inexact"] if inexact else []
     result = run_tee([uv, "sync", "--all-extras", "--all-packages", *sync_flags, *offline_flag], cwd=str(root), env=env)
     if result.returncode != 0:
@@ -385,7 +385,7 @@ def sync_venv(
     if not python_runs(python):
         raise HealFailed(
             f"uv sync завершился успешно, но {python} не запускается",
-            ["Удали .venv и повтори (rm -rf .venv) - если повторяется, сообщи разработчику pyencase"],
+            ["Удали .venv и повтори (rm -rf .venv) - если повторяется, сообщи разработчику puskra"],
         )
 
     write_stamp(root, package_dir)

@@ -3,7 +3,7 @@ _bootstrap.py + __main__.py - лончер: довести свежий клон
 сборки (uv, .venv, сабмодули) и только потом выполнить команду; цикл перезапусков.
 
 Половина тестов - юниты на логику (таблица команд, цикл, синтаксис для старого
-python). Вторая половина - НАСТОЯЩИЙ запуск `python -m tools.pyencase` в свежем
+python). Вторая половина - НАСТОЯЩИЙ запуск `python -m tools.puskra` в свежем
 мини-проекте во временной папке, с реальным uv (пропускается, если uv на машине нет):
 именно так воспроизводится исходный сбой "склонировал заново - make не собирается"
 (пустой .venv без pip/ensurepip, отсутствующий uv).
@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _bootstrap, _cli, _diag, _env, _uv
-from pyencase._console import EXIT_RESTART
+from puskra import _bootstrap, _cli, _diag, _env, _uv
+from puskra._console import EXIT_RESTART
 
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
@@ -46,7 +46,7 @@ def test_entry_file_parses_as_the_oldest_python_it_can_report_on():
 
 
 def test_direct_launch_from_unpacked_sdist(tmp_path):
-    source = tmp_path / "pyencase-0.3.0"
+    source = tmp_path / "puskra-0.3.0"
     source.mkdir()
     for path in PACKAGE_DIR.glob("*.py"):
         shutil.copyfile(path, source / path.name)
@@ -58,7 +58,7 @@ def test_direct_launch_from_unpacked_sdist(tmp_path):
 
 def test_entry_point_on_too_old_python_says_so_instead_of_crashing(monkeypatch, capsys):
     monkeypatch.setattr(sys, "version_info", (3, 7, 3, "final", 0))
-    main = __import__("pyencase.__main__", fromlist=["cli_entrypoint"])
+    main = __import__("puskra.__main__", fromlist=["cli_entrypoint"])
 
     with pytest.raises(SystemExit) as caught:
         main.cli_entrypoint()
@@ -116,14 +116,14 @@ def test_owner_restarts_until_the_command_finally_runs(clean_env, monkeypatch):
         lambda command, **kwargs: restarts.append(command) or subprocess.CompletedProcess(command, 0),
     )
 
-    assert _bootstrap.main("tools.pyencase", ["build"]) == 0
-    assert restarts == [[sys.executable, "-m", "tools.pyencase", "build"]], (
+    assert _bootstrap.main("tools.puskra", ["build"]) == 0
+    assert restarts == [[sys.executable, "-m", "tools.puskra", "build"]], (
         "перезапуск - тот же интерпретатор и те же аргументы, с самого начала"
     )
 
 
 def test_restart_loop_is_bounded(clean_env, monkeypatch, capsys):
-    "лечение, каждый раз находящее новую проблему, не должно крутить pyencase вечно"
+    "лечение, каждый раз находящее новую проблему, не должно крутить puskra вечно"
 
     monkeypatch.setattr(_bootstrap, "_one_pass", lambda package, args: EXIT_RESTART)
     calls = []
@@ -133,7 +133,7 @@ def test_restart_loop_is_bounded(clean_env, monkeypatch, capsys):
         lambda command, **kwargs: calls.append(1) or subprocess.CompletedProcess(command, EXIT_RESTART),
     )
 
-    assert _bootstrap.main("tools.pyencase", ["build"]) == 1
+    assert _bootstrap.main("tools.puskra", ["build"]) == 1
     assert len(calls) == _bootstrap.MAX_ROUNDS - 1
     assert "перезапускался" in capsys.readouterr().out
 
@@ -144,14 +144,14 @@ def test_a_child_launcher_passes_the_restart_code_up_instead_of_looping(monkeypa
     monkeypatch.setenv(_diag.STATE_ENV, "/somewhere")
     monkeypatch.setattr(_bootstrap, "_one_pass", lambda package, args: EXIT_RESTART)
 
-    assert _bootstrap.main("tools.pyencase", ["build"]) == EXIT_RESTART
+    assert _bootstrap.main("tools.puskra", ["build"]) == EXIT_RESTART
 
 
 def test_owner_cleans_up_its_state_file(clean_env, monkeypatch):
     seen = []
     monkeypatch.setattr(_bootstrap, "_one_pass", lambda package, args: seen.append(os.environ[_diag.STATE_ENV]) or 0)
 
-    _bootstrap.main("tools.pyencase", ["build"])
+    _bootstrap.main("tools.puskra", ["build"])
 
     assert _diag.STATE_ENV not in os.environ and not os.path.exists(seen[0])
 
@@ -161,14 +161,14 @@ def test_the_emergency_switch_runs_the_command_as_is(clean_env, monkeypatch):
     monkeypatch.setattr(_bootstrap, "_run_cli", lambda args: 42)
     monkeypatch.setattr(_bootstrap, "_one_pass", lambda package, args: pytest.fail("проверки не должны запускаться"))
 
-    assert _bootstrap.main("tools.pyencase", ["build"]) == 42
+    assert _bootstrap.main("tools.puskra", ["build"]) == 42
 
 
 def test_commands_that_do_not_need_a_project_skip_all_checks(clean_env, monkeypatch):
     monkeypatch.setattr(_bootstrap, "_run_cli", lambda args: 7)
     monkeypatch.setattr(_env, "check_submodules", lambda root: pytest.fail("сабмодули для help не нужны"))
 
-    assert _bootstrap._one_pass("tools.pyencase", ["help"]) == 7
+    assert _bootstrap._one_pass("tools.puskra", ["help"]) == 7
 
 
 ######################## ======================== живой запуск в мини-проекте ======================== ########################
@@ -186,34 +186,34 @@ dependencies = []
 [tool.uv]
 package = false
 
-[tool.pyencase]
+[tool.puskra]
 output_dir = "output"
 """
 
 
 @pytest.fixture
 def mini_project(tmp_path) -> Path:
-    "свежий 'клон': проект с pyproject.toml и pyencase как сабмодулем, без .venv, без uv.lock"
+    "свежий 'клон': проект с pyproject.toml и puskra как сабмодулем, без .venv, без uv.lock"
 
     root = tmp_path / "proj"
     (root / "tools").mkdir(parents=True)
     shutil.copytree(
-        PACKAGE_DIR, root / "tools" / "pyencase", ignore=shutil.ignore_patterns("__pycache__", ".git", "tests")
+        PACKAGE_DIR, root / "tools" / "puskra", ignore=shutil.ignore_patterns("__pycache__", ".git", "tests")
     )
     (root / "pyproject.toml").write_text(MINI_PYPROJECT, encoding="utf-8")
     return root
 
 
-def run_pyencase(root: Path, *args: str, **env) -> subprocess.CompletedProcess:
+def run_puskra(root: Path, *args: str, **env) -> subprocess.CompletedProcess:
     environment = {
         key: value
         for key, value in os.environ.items()
         if key not in ("VIRTUAL_ENV", _diag.STATE_ENV, _bootstrap.READY_ENV)
     }
-    environment.update({"PYENCASE_UV": REAL_UV or "", "PYTHONIOENCODING": "utf-8", **env})
+    environment.update({"PUSKRA_UV": REAL_UV or "", "PYTHONIOENCODING": "utf-8", **env})
 
     return subprocess.run(
-        [sys.executable, "-m", "tools.pyencase", *args],
+        [sys.executable, "-m", "tools.puskra", *args],
         cwd=root,
         env=environment,
         capture_output=True,
@@ -229,9 +229,9 @@ def test_upgrade_without_git_or_network_uses_supplied_uv(mini_project, options):
     (mini_project / ".gitmodules").write_text(
         '[submodule "missing"]\npath = missing\nurl = https://example.invalid/missing\n', encoding="utf-8"
     )
-    result = run_pyencase(
+    result = run_puskra(
         mini_project, "upgrade", "--uv", REAL_UV, "--offline", *options,
-        PATH="", PYENCASE_UV="/invalid/default", UV_PYTHON=sys.executable,
+        PATH="", PUSKRA_UV="/invalid/default", UV_PYTHON=sys.executable,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert (mini_project / ".venv" / _env.STAMP_NAME).is_file()
@@ -241,7 +241,7 @@ def test_upgrade_without_git_or_network_uses_supplied_uv(mini_project, options):
 
 @needs_uv
 def test_uv_path_does_not_prepare_project(mini_project):
-    result = run_pyencase(mini_project, "uv-path")
+    result = run_puskra(mini_project, "uv-path")
     assert result.returncode == 0
     assert Path(result.stdout.strip()).samefile(REAL_UV)
     assert not (mini_project / ".venv").exists()
@@ -251,12 +251,12 @@ def test_uv_path_does_not_prepare_project(mini_project):
 def test_upgrade_offline_does_not_download_uv(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     (tmp_path / "pyproject.toml").write_text(MINI_PYPROJECT, encoding="utf-8")
-    monkeypatch.delenv("PYENCASE_UV", raising=False)
+    monkeypatch.delenv("PUSKRA_UV", raising=False)
     monkeypatch.setattr(_uv, "find_uv", lambda root: None)
     monkeypatch.setattr(_uv, "install_uv", lambda root: pytest.fail("unexpected download"))
     monkeypatch.setattr(_env, "check_submodules", lambda root: pytest.fail("unexpected git check"))
-    assert _bootstrap.main("pyencase", ["upgrade", "--offline"]) == 1
-    assert _bootstrap.main("pyencase", ["upgrade", "--uv", "missing"]) == 1
+    assert _bootstrap.main("puskra", ["upgrade", "--offline"]) == 1
+    assert _bootstrap.main("puskra", ["upgrade", "--uv", "missing"]) == 1
 
 
 @needs_uv
@@ -271,7 +271,7 @@ def test_run_bootstraps_plain_project_and_does_not_repeat_app_exit_75(mini_proje
         "raise SystemExit(75)\n",
         encoding="utf-8",
     )
-    result = run_pyencase(mini_project, "run", "--no-terminal", "--", "--flag", "two words")
+    result = run_puskra(mini_project, "run", "--no-terminal", "--", "--flag", "two words")
     assert result.returncode == 75, result.stdout + result.stderr
     assert result.stdout.count("APP_STARTED") == 1
     assert (mini_project / "uv.lock").is_file()
@@ -279,19 +279,19 @@ def test_run_bootstraps_plain_project_and_does_not_repeat_app_exit_75(mini_proje
 
 @needs_uv
 def test_fresh_clone_gets_its_environment_and_then_runs_the_command(mini_project):
-    result = run_pyencase(mini_project, "convert_ui")
+    result = run_puskra(mini_project, "convert_ui")
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Готовлю окружение проекта" in result.stdout
     assert (mini_project / ".venv" / _env.STAMP_NAME).is_file()
-    assert _env.env_state(mini_project, mini_project / "tools" / "pyencase") == ""
+    assert _env.env_state(mini_project, mini_project / "tools" / "puskra") == ""
 
 
 @needs_uv
 def test_second_run_finds_the_environment_fresh_and_does_not_sync_again(mini_project):
-    run_pyencase(mini_project, "convert_ui")
+    run_puskra(mini_project, "convert_ui")
 
-    result = run_pyencase(mini_project, "convert_ui")
+    result = run_puskra(mini_project, "convert_ui")
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Готовлю окружение проекта" not in result.stdout
@@ -300,14 +300,14 @@ def test_second_run_finds_the_environment_fresh_and_does_not_sync_again(mini_pro
 @needs_uv
 def test_the_original_failure_an_empty_venv_left_by_a_failed_ensurepip(mini_project):
     """исходный сбой: `python -m venv` не смог поставить pip (нет python3-venv), оставил
-    .venv без пакетов, а pyencase принял его за готовый и упал на 'pyside6-rcc не найден'"""
+    .venv без пакетов, а puskra принял его за готовый и упал на 'pyside6-rcc не найден'"""
 
     venv = mini_project / ".venv"
     (venv / "bin").mkdir(parents=True)
     (venv / "pyvenv.cfg").write_text("home = /usr/bin\nversion = 3.13.5\n")
     (venv / "bin" / "python").symlink_to(sys.base_prefix + "/bin/python3")
 
-    result = run_pyencase(mini_project, "convert_ui")
+    result = run_puskra(mini_project, "convert_ui")
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "нет штампа синхронизации" in result.stdout
@@ -316,15 +316,15 @@ def test_the_original_failure_an_empty_venv_left_by_a_failed_ensurepip(mini_proj
 
 @needs_uv
 def test_changed_pyproject_triggers_a_resync_but_a_touch_does_not(mini_project):
-    run_pyencase(mini_project, "convert_ui")
+    run_puskra(mini_project, "convert_ui")
 
     (mini_project / "pyproject.toml").touch()
-    assert "Готовлю окружение проекта" not in run_pyencase(mini_project, "convert_ui").stdout, (
+    assert "Готовлю окружение проекта" not in run_puskra(mini_project, "convert_ui").stdout, (
         "хеш содержимого, не время"
     )
 
     (mini_project / "pyproject.toml").write_text(MINI_PYPROJECT.replace("0.0.1", "0.0.2"), encoding="utf-8")
-    result = run_pyencase(mini_project, "convert_ui")
+    result = run_puskra(mini_project, "convert_ui")
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "изменились с прошлой синхронизации" in result.stdout
@@ -332,7 +332,7 @@ def test_changed_pyproject_triggers_a_resync_but_a_touch_does_not(mini_project):
 
 @needs_uv
 def test_explicitly_configured_but_broken_uv_is_reported_not_replaced(mini_project):
-    result = run_pyencase(mini_project, "convert_ui", PYENCASE_UV="/nonexistent/uv")
+    result = run_puskra(mini_project, "convert_ui", PUSKRA_UV="/nonexistent/uv")
 
     assert result.returncode == 1
     assert "это не рабочий uv" in result.stdout
@@ -341,10 +341,10 @@ def test_explicitly_configured_but_broken_uv_is_reported_not_replaced(mini_proje
 
 @needs_uv
 def test_without_network_and_uv_the_diagnosis_names_the_way_out(mini_project, tmp_path):
-    result = run_pyencase(
+    result = run_puskra(
         mini_project,
         "convert_ui",
-        PYENCASE_UV="",
+        PUSKRA_UV="",
         PATH="/nonexistent",
         HOME=str(tmp_path / "home"),
         XDG_CACHE_HOME=str(tmp_path / "cache"),
@@ -353,20 +353,20 @@ def test_without_network_and_uv_the_diagnosis_names_the_way_out(mini_project, tm
     )
 
     assert result.returncode == 1
-    assert "uv не найден" in result.stdout and "PYENCASE_UV" in result.stdout
+    assert "uv не найден" in result.stdout and "PUSKRA_UV" in result.stdout
     assert "Traceback" not in result.stderr
 
 
 @needs_uv
 def test_emergency_switch_does_not_touch_the_environment(mini_project):
-    result = run_pyencase(mini_project, "convert_ui", PYENCASE_NO_BOOTSTRAP="1")
+    result = run_puskra(mini_project, "convert_ui", PUSKRA_NO_BOOTSTRAP="1")
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert not (mini_project / ".venv").exists()
 
 
 def test_nuitka_onefile_is_registered_as_source_build():
-    from pyencase import _cli
+    from puskra import _cli
 
     assert "make_nuitka_onefile" in _cli.BUILDS_FROM_SOURCES
     args = _cli._build_arg_parser().parse_args(["make_nuitka_onefile"])

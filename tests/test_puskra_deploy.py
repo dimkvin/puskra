@@ -11,7 +11,7 @@ import shutil
 
 import pytest
 
-from pyencase import _core, _installer
+from puskra import _core, _installer
 
 
 @pytest.fixture

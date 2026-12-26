@@ -1,5 +1,5 @@
 """
-Платформенный слой pyencase: всё, чем сборка на Linux, Windows и macOS отличается
+Платформенный слой puskra: всё, чем сборка на Linux, Windows и macOS отличается
 друг от друга, - здесь, одним объектом на ОС (BuildPlatform). Остальной код зовёт
 current_platform().<что нужно> и сам sys.platform не проверяет: новая ОС - новый
 класс здесь, без правок по остальному пакету.
@@ -144,7 +144,7 @@ class WindowsPlatform(BuildPlatform):
             options.append("--windows-console-mode=force")
         else:
             console_mode = conf.get("nuitka", {}).get("windows_console_mode") or "disable"
-            # [tool.pyencase.nuitka].windows_console_mode - "disable" (по умолчанию,
+            # [tool.puskra.nuitka].windows_console_mode - "disable" (по умолчанию,
             # чистое гуи: консоль не создаётся и не используется) или "attach" для
             # программ, у которых В ТОМ ЖЕ бинарнике живёт консольный режим: тогда
             # запуск из cmd/терминала печатает в РОДИТЕЛЬСКУЮ консоль, а обычный
@@ -199,7 +199,7 @@ class MacPlatform(BuildPlatform):
         if icon.suffix == ".icns":
             return icon
         output.mkdir(parents=True, exist_ok=True)
-        destination = output / "pyencase-app.icns"
+        destination = output / "puskra-app.icns"
         with tempfile.TemporaryDirectory(dir=output) as temp:
             folder = Path(temp) / "app.iconset"
             folder.mkdir()

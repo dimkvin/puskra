@@ -4,7 +4,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from pyencase._codeform import pack_code, unpack_code
+from puskra._codeform import pack_code, unpack_code
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:
@@ -15,8 +15,8 @@ def _init_repo(path: Path, *, commit: bool = True) -> tuple[Path, str, str | Non
     path.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(["git", "init", str(path)], capture_output=True, check=False)
     assert result.returncode == 0, result.stderr.decode(errors="replace")
-    _git(path, "config", "user.name", "Pyencase Tests")
-    _git(path, "config", "user.email", "pyencase-tests@example.invalid")
+    _git(path, "config", "user.name", "Puskra Tests")
+    _git(path, "config", "user.email", "puskra-tests@example.invalid")
     (path / "app.py").write_text("value = 1\n", encoding="utf-8")
     if commit:
         assert _git(path, "add", "app.py").returncode == 0

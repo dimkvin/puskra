@@ -5,15 +5,15 @@ _preflight.py и _ui.py::_run_qt_tool - проверка "всё ли есть �
 
 import pytest
 
-from pyencase import _core, _diag, _env, _preflight, _sysdeps, _ui
-from pyencase._console import EXIT_RESTART, RestartRequested
-from pyencase._diag import HealFailed
-from pyencase._preflight import Item
+from puskra import _core, _diag, _env, _preflight, _sysdeps, _ui
+from puskra._console import EXIT_RESTART, RestartRequested
+from puskra._diag import HealFailed
+from puskra._preflight import Item
 
 
 @pytest.fixture(autouse=True)
 def project(monkeypatch, tmp_path):
-    "проект во временной папке, у которого есть и [tool.pyencase.installer], и convert_ui; память 'уже пробовали' чистая"
+    "проект во временной папке, у которого есть и [tool.puskra.installer], и convert_ui; память 'уже пробовали' чистая"
 
     monkeypatch.delenv(_diag.STATE_ENV, raising=False)
     monkeypatch.setattr(_diag, "_tried_in_memory", set())

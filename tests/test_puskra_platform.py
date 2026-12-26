@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _core, _installer, _platform
+from puskra import _core, _installer, _platform
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def test_debug_build_leaves_the_mode_to_the_caller(conf):
 
 
 def test_packaging_tool_check_per_platform(monkeypatch):
-    from pyencase import _preflight
+    from puskra import _preflight
 
     monkeypatch.setattr(_platform.shutil, "which", lambda name: None)
 
@@ -91,7 +91,7 @@ def test_packaging_tool_check_per_platform(monkeypatch):
 
 
 def test_macos_compiler_hint_is_command_line_tools_not_a_package(monkeypatch):
-    from pyencase import _preflight, _sysdeps
+    from puskra import _preflight, _sysdeps
 
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(_sysdeps, "which_any", lambda *names: None)

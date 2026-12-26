@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-pyencase - точка входа. Сам ничего не делает: передаёт управление лончеру
+puskra - точка входа. Сам ничего не делает: передаёт управление лончеру
 (_bootstrap) - тот сначала приводит машину в порядок (git-сабмодули, uv, .venv), а
 потом запускает команду (_cli) уже на python из .venv.
 
@@ -8,8 +8,8 @@ pyencase - точка входа. Сам ничего не делает: пер�
 выражениями, walrus, match, аннотаций `X | Y`): он первым встречает системный
 python, который может оказаться старым (Debian 11 - 3.9, Ubuntu 20.04 - 3.8), и
 должен дожить хотя бы до понятного сообщения - а не SyntaxError на первой строке.
-Запускается и как модуль (`python -m tools.pyencase`), и просто файлом
-(`python tools/pyencase/__main__.py` - так его запускает "Run file" в IDE): во втором
+Запускается и как модуль (`python -m tools.puskra`), и просто файлом
+(`python tools/puskra/__main__.py` - так его запускает "Run file" в IDE): во втором
 случае пакет вычисляется по расположению файла.
 """
 
@@ -31,11 +31,11 @@ def _package_name():
     name = os.path.basename(folder)
 
     if "." in name:
-        # У распакованного sdist имя вроде pyencase-0.3.0. Точки в нём
+        # У распакованного sdist имя вроде puskra-0.3.0. Точки в нём
         # не обозначают вложенные пакеты. Загружаем именно этот каталог.
         import importlib.util
 
-        alias = "_pyencase_source"
+        alias = "_puskra_source"
         spec = importlib.util.spec_from_file_location(alias, os.path.join(folder, "__init__.py"))
         module = importlib.util.module_from_spec(spec)
         sys.modules[alias] = module
@@ -43,7 +43,7 @@ def _package_name():
         return alias
 
     if os.path.basename(parent) == "tools":
-        # подключён сабмодулем внутри проекта: <корень>/tools/pyencase -> tools.pyencase
+        # подключён сабмодулем внутри проекта: <корень>/tools/puskra -> tools.puskra
         sys.path.insert(0, os.path.dirname(parent))
         return "tools." + name
 
@@ -52,11 +52,11 @@ def _package_name():
 
 
 def cli_entrypoint():
-    "точка входа консольного скрипта pyencase (см. [project.scripts] в pyproject.toml)"
+    "точка входа консольного скрипта puskra (см. [project.scripts] в pyproject.toml)"
 
     if sys.version_info < MIN_PYTHON:
         sys.stderr.write(
-            "pyencase: нужен Python %d.%d или новее, а запущен %s\n"
+            "puskra: нужен Python %d.%d или новее, а запущен %s\n"
             "Поставь python3 посвежее (Debian/Ubuntu: sudo apt install python3) и повтори\n"
             % (MIN_PYTHON[0], MIN_PYTHON[1], sys.version.split()[0])
         )

@@ -1,4 +1,4 @@
-"""Минимальный проект для первого запуска через pyencase run."""
+"""Минимальный проект для первого запуска через puskra run."""
 
 import re
 from pathlib import Path
@@ -18,11 +18,11 @@ dependencies = []
 [tool.uv]
 package = false
 
-[tool.pyencase]
+[tool.puskra]
 run = "main.py"
 ''',
         "main.py": f'def main():\n    print("Привет, {name}!")\n\n\nif __name__ == "__main__":\n    main()\n',
-        "README.md": f"# {name}\n\nЗапуск / Run: `pyencase run`\n\nТочка входа / Entry point: `main.py`\n",
+        "README.md": f"# {name}\n\nЗапуск / Run: `puskra run`\n\nТочка входа / Entry point: `main.py`\n",
         ".gitignore": ".venv/\n__pycache__/\noutput/\n",
     }
     directory.mkdir()

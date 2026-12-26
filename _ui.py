@@ -101,7 +101,7 @@ def convert_ui():
     _core.proj_conf = proj_conf_init()
 
     file_dict: str | dict[str, str] | None = _core.proj_conf.get("convert_ui")
-    # .get(), не [] - у проекта [tool.pyencase.convert_ui] необязателен (см.
+    # .get(), не [] - у проекта [tool.puskra.convert_ui] необязателен (см.
     # example_pyproject.toml).
 
     if type(file_dict) is not dict:

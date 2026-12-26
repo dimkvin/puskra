@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pyencase._codeform import unpack_code
+from puskra._codeform import unpack_code
 
 
 def _write_patch(path: Path, sections: str) -> Path:

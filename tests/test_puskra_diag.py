@@ -10,9 +10,9 @@ import time
 
 import pytest
 
-from pyencase import _console, _diag, _sysdeps
-from pyencase._console import EXIT_RESTART
-from pyencase._diag import HealFailed, Problem
+from puskra import _console, _diag, _sysdeps
+from puskra._console import EXIT_RESTART
+from puskra._diag import HealFailed, Problem
 
 
 @pytest.fixture(autouse=True)

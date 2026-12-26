@@ -16,7 +16,7 @@ def _git(project: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", "-c", "core.autocrlf=false", *args], cwd=project)
 
 
-def _pyencase(project: Path, *args: str, expected_code: int = 0) -> str:
+def _puskra(project: Path, *args: str, expected_code: int = 0) -> str:
     result = subprocess.run(
         [sys.executable, str(ENTRYPOINT), *args],
         cwd=project,
@@ -43,7 +43,7 @@ def test_snapshot_to_patch_report(tmp_path: Path, patch_format: str):
     target.write_bytes(before)
 
     snapshot = tmp_path / "project_dump.txt"
-    _pyencase(project, "pack_code", ".", str(snapshot))
+    _puskra(project, "pack_code", ".", str(snapshot))
     dump = snapshot.read_bytes()
     assert b"WORKTREE_DIRTY: yes\n" in dump
     metadata = b"FILE: app.py\nLINE_ENDING: CRLF\nEOF_NEWLINE: no\n"
@@ -79,13 +79,13 @@ def test_snapshot_to_patch_report(tmp_path: Path, patch_format: str):
     ):
         target.write_bytes(original)
         if status == "rejected":
-            output = _pyencase(project, *args, *mode, expected_code=code)
+            output = _puskra(project, *args, *mode, expected_code=code)
             assert str(default_report) in output
             data = json.loads(default_report.read_text(encoding="utf-8"))
         else:
-            _pyencase(project, *args, *mode, "--report", str(report))
+            _puskra(project, *args, *mode, "--report", str(report))
             data = json.loads(report.read_text(encoding="utf-8"))
-        assert data["schema"] == "pyencase.patch-report.v1"
+        assert data["schema"] == "puskra.patch-report.v1"
         assert data["status"] == status
         assert data["format"] == patch_format
         assert data["patch_sha256"] == expected_hash
@@ -95,16 +95,16 @@ def test_snapshot_to_patch_report(tmp_path: Path, patch_format: str):
         if status == "rejected":
             feedback_path = tmp_path / "feedback.md"
             feedback_args = ("patch_feedback", str(patch), str(default_report), "--output", str(feedback_path))
-            output = _pyencase(project, *feedback_args)
+            output = _puskra(project, *feedback_args)
             assert str(feedback_path) in output
             feedback = feedback_path.read_text(encoding="utf-8")
             assert expected_hash in feedback
             assert "-    return 1" in feedback
             assert "Текущий исходник:" not in feedback
-            _pyencase(project, *feedback_args, expected_code=1)
+            _puskra(project, *feedback_args, expected_code=1)
             assert feedback_path.read_text(encoding="utf-8") == feedback
             (project / "config.py").write_text("private = 1\nshown = 2\n", encoding="utf-8")
-            output = _pyencase(
+            output = _puskra(
                 project, *feedback_args[:-2], "--context", "app.py", "2", "2", "--context", "config.py", "2", "2",
             )
             _, app_context, config_context = output.split("Текущий исходник:")
@@ -141,11 +141,11 @@ def test_unicode_separator_stays_inside_patch_line(tmp_path: Path, patch_format:
         )
     report_path = tmp_path / "report.json"
 
-    _pyencase(project, "unpack_code", str(patch), "--dry-run", "--report", str(report_path))
+    _puskra(project, "unpack_code", str(patch), "--dry-run", "--report", str(report_path))
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["status"] == "dry_run_passed"
     assert report["format"] == patch_format
     assert target.read_bytes() == before
 
-    _pyencase(project, "unpack_code", str(patch))
+    _puskra(project, "unpack_code", str(patch))
     assert target.read_bytes() == after

@@ -1,5 +1,5 @@
 """
-display_name в [tool.pyencase] - видимое пользователю имя (ярлыки инсталлятора, пункт меню,
+display_name в [tool.puskra] - видимое пользователю имя (ярлыки инсталлятора, пункт меню,
 мастер установки), отдельное от homename (папка установки, exe, AppId - от них зависит
 обновление уже установленных версий). Инсталлятор Inno Setup здесь не запускается - проверяется
 текст .iss, который ему отдаётся.
@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from pyencase import _core, _installer
+from puskra import _core, _installer
 
 DISPLAY = "Моё приложение"
 

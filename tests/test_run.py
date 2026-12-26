@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _bootstrap, _cli, _core, _run
+from puskra import _bootstrap, _cli, _core, _run
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def test_module_relative_imports_args_and_env(project, capfd, monkeypatch):
     (package / "data.py").write_text("value = 42")
     (package / "__main__.py").write_text(
         "import os, sys\nfrom .data import value\n"
-        "assert 'PYENCASE_ENV_READY' not in os.environ and 'PYENCASE_STATE' not in os.environ\n"
+        "assert 'PUSKRA_ENV_READY' not in os.environ and 'PUSKRA_STATE' not in os.environ\n"
         "print(value, sys.argv[1:])\n"
     )
     monkeypatch.setenv(_bootstrap.READY_ENV, "stale")
@@ -49,7 +49,7 @@ def test_app_exit_75_does_not_restart(project, monkeypatch):
     monkeypatch.delenv(_bootstrap.STATE_ENV, raising=False)
     monkeypatch.setattr(_bootstrap, "_one_pass", lambda package, args: _cli.run_cli(args))
     monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("unexpected restart"))
-    assert _bootstrap.main("pyencase", ["run", "--no-terminal"]) == 75
+    assert _bootstrap.main("puskra", ["run", "--no-terminal"]) == 75
 
 
 def test_missing_entrypoint(project):

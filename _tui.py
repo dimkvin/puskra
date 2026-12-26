@@ -1,4 +1,4 @@
-"""Панель pyencase и пошаговый выпуск пакета. Зависимости только для extra tui."""
+"""Панель puskra и пошаговый выпуск пакета. Зависимости только для extra tui."""
 
 import asyncio
 import os
@@ -35,7 +35,7 @@ HOME = {
     "Portable": ("make_nuitka_onefile", "Подготовить переносимую сборку в каталоге portable."),
     "Публикация": ("publish", "Открыть мастер. Ничего не отправляется автоматически."),
     "Git Sync": ("git-sync", "Сравнить две локальные истории и скопировать серию патчей в новую ветку."),
-    "Журнал": ("", "История этой сессии и последние сообщения output/pyencase.log."),
+    "Журнал": ("", "История этой сессии и последние сообщения output/puskra.log."),
 }
 STEPS = [
     ("Проект", "Имя определяет, что введут после pip install. Поиск передаёт индексу только имя проекта. "
@@ -85,7 +85,8 @@ class About(ModalScreen):
 
     def compose(self):
         with VerticalScroll():
-            yield Static(f"pyencase-cli {__version__}")
+            yield Static(f"[#ffdc8a]✦[/] Puskra {__version__}")
+            yield Static("От первой искры\nдо готового приложения.")
             yield Static(
                 "        ▄▄\n"
                 "  ▄▄    ██    ▄\n"
@@ -176,7 +177,7 @@ class Panel(App):
 
     def __init__(self, root, publish=False):
         super().__init__()
-        self.register_theme(Theme("pyencase", primary="#478cf0", accent="#ffcd55",
+        self.register_theme(Theme("puskra", primary="#478cf0", accent="#ffcd55",
                                   background="#090f20", foreground="#e4ecff", surface="#101b32",
                                   panel="#203861", success="#49daca", error="#b43152"))
         self.register_theme(Theme("christmas", primary="#21775f", accent="#ffd67b",
@@ -185,7 +186,7 @@ class Panel(App):
         self.register_theme(Theme("new-year", primary="#6754ba", accent="#91eaff",
                                   background="#100e2b", foreground="#f2efff", surface="#181937",
                                   panel="#302656", success="#64eddc", error="#c53565"))
-        self.theme_file = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "pyencase/theme"
+        self.theme_file = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "puskra/theme"
         self.sound_file = self.theme_file.with_name("sound")
         try:
             self.sound = self.sound_file.read_text(encoding="utf-8").strip() == "on"
@@ -195,7 +196,7 @@ class Panel(App):
             saved = self.theme_file.read_text(encoding="utf-8").strip()
         except (OSError, UnicodeError):
             saved = ""
-        self.theme = saved if saved in self.available_themes else "pyencase"
+        self.theme = saved if saved in self.available_themes else "puskra"
         self.initial_theme = self.theme
         self.root = root
         self.publishing = publish
@@ -255,8 +256,8 @@ class Panel(App):
 
     def refresh_brand(self):
         name = self.project.get("name", self.root.name)
-        symbol = {"christmas": "★ ", "new-year": "❄ "}.get(self.theme, "❯_")
-        title = Text(f"{symbol}  pyencase-cli  {__version__}    │    {name}   {self.project.get('version', '')}    │    "
+        symbol = {"christmas": "★ ", "new-year": "❄ "}.get(self.theme, "✦ ")
+        title = Text(f"{symbol}  Puskra  {__version__}    │    {name}   {self.project.get('version', '')}    │    "
                      + (self.index if self.publishing else "ПРОЕКТ"))
         if self.theme in ("christmas", "new-year"):
             christmas = self.theme == "christmas"
@@ -375,7 +376,7 @@ class Panel(App):
             title = list(HOME)[step]
             cmd, explanation = HOME[title]
             if cmd:
-                details = "git format-patch → git am" if cmd == "git-sync" else f"❯ pyencase {cmd}"
+                details = "git format-patch → git am" if cmd == "git-sync" else f"❯ puskra {cmd}"
                 if cmd == "upgrade --sync-only":
                     details += "\n\n" + inventory(self.root)
                 primary = "Открыть" if cmd in ("publish", "git-sync") else "Выполнить"
@@ -462,7 +463,7 @@ class Panel(App):
             if self.sound and result.returncode == 0 and command in {"build", "make", "make_nuitka_onefile"}:
                 _chime.play()
             input("\nEnter — вернуться к панели")
-        line = f"pyencase {command} → {result.returncode}"
+        line = f"puskra {command} → {result.returncode}"
         self.history.append(line)
         if command == "upgrade --sync-only":
             self.go(self.step)
@@ -507,7 +508,7 @@ class Panel(App):
         self.query_one("#body").disabled = self.query_one("#actions").disabled = True
         self.message("Выполняется…  Не закрывай окно.")
         r, step, index = self.release, self.step, self.index
-        account = f"pyencase:{index}:{r.name}"
+        account = f"puskra:{index}:{r.name}"
         try:
             if action in ("load", "save-token"):
                 field = self.query_one("#token", Input)

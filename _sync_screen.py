@@ -274,7 +274,7 @@ class SyncScreen(ModalScreen):
         key = self.value("profile")
         if not key:
             return {}
-        path = Path.home() / ".config/pyencase/emails.toml"
+        path = Path.home() / ".config/puskra/emails.toml"
         data = tomllib.loads(path.read_text(encoding="utf-8")).get(key)
         if not isinstance(data, dict) or not all(isinstance(v, str) for v in data.values()):
             raise ValueError(f"В {path} нет подходящего профиля {key}.")

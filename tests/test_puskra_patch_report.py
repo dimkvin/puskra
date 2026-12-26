@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _codeform
-from pyencase._cli import _build_arg_parser
-from pyencase._codeform import patch_feedback, unpack_code
+from puskra import _codeform
+from puskra._cli import _build_arg_parser
+from puskra._codeform import patch_feedback, unpack_code
 
 
 def _context_patch(path: Path, body: str) -> Path:
@@ -35,7 +35,7 @@ def test_unpack_code_writes_structured_ambiguity_report(tmp_path: Path):
     assert unpack_code(patch, project, report_path=report_path) == 1
 
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    assert report["schema"] == "pyencase.patch-report.v1"
+    assert report["schema"] == "puskra.patch-report.v1"
     assert report["status"] == "rejected"
     assert report["format"] == "context_diff"
     assert report["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
@@ -420,7 +420,7 @@ def test_feedback_does_not_guess_a_fragment(tmp_path: Path, capsys, status, corr
     patch = _context_patch(tmp_path, "-old\n+new\n")
     report_path = tmp_path / "report.json"
     report_path.write_text(json.dumps({
-        "schema": "pyencase.patch-report.v1",
+        "schema": "puskra.patch-report.v1",
         "status": status,
         "patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest() if correct_hash else "incorrect",
         "diagnostics": [{"code": "invalid_patch", "message": "Broken patch"}],

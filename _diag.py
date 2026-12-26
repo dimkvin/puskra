@@ -4,9 +4,9 @@
 синтаксис, понятный Python 3.8 (см. докстринг _console).
 
 Каждая найденная проблема - это Problem: понятный заголовок, что именно увидели,
-что сделать руками, и (если можно) heal - функция, которой pyencase пытается
+что сделать руками, и (если можно) heal - функция, которой puskra пытается
 исправить причину САМ. Удалось - handle_problem отдаёт EXIT_RESTART, и владелец
-цикла (см. _bootstrap.main) запускает pyencase заново с самого начала, ровно как
+цикла (см. _bootstrap.main) запускает puskra заново с самого начала, ровно как
 после ручной правки. Не удалось (или это уже была вторая попытка исправить ТО ЖЕ,
 и снова не помогло - см. already_tried) - подробный отчёт вместо бесконечного
 цикла.
@@ -22,19 +22,19 @@ from typing import Callable, List, Optional, Tuple
 
 from ._console import EXIT_RESTART, shell, strip_ansi
 
-STATE_ENV = "PYENCASE_STATE"
+STATE_ENV = "PUSKRA_STATE"
 """путь к файлу, где владелец цикла перезапуска (_bootstrap.main) копит ключи уже
 испробованных исправлений на ВСЕХ кругах и во всех дочерних процессах (лончер ->
 python из .venv). Без него каждый перезапуск пробовал бы одно и то же заново"""
 
 _tried_in_memory: set = set()
-"запасной вариант без файла состояния (например pyencase вызвали без лончера, из теста) - в пределах одного процесса"
+"запасной вариант без файла состояния (например puskra вызвали без лончера, из теста) - в пределах одного процесса"
 
 
 def new_state_file() -> str:
     "создать пустой файл состояния (владелец цикла зовёт один раз) и вернуть его путь"
 
-    descriptor, path = tempfile.mkstemp(prefix="pyencase-state-", suffix=".txt")
+    descriptor, path = tempfile.mkstemp(prefix="puskra-state-", suffix=".txt")
     os.close(descriptor)
 
     return path
@@ -81,7 +81,7 @@ class Problem:
     ничего не смогли. Может бросить HealFailed - тогда отчёт берёт подробности
     оттуда (или, если задан follow_up, пробует следующее лечение)"""
     heal_note: str = ""
-    "что pyencase собирается сделать САМ - печатается перед автоисправлением"
+    "что puskra собирается сделать САМ - печатается перед автоисправлением"
 
 
 class HealFailed(Exception):
@@ -169,8 +169,8 @@ def try_heal(problem: Problem) -> Tuple[bool, Problem]:
 def handle_problem(problem: Problem) -> int:
     """Что делать с найденной проблемой: если есть автоисправление и его ещё не
     пробовали - пробуем и просим перезапуск (EXIT_RESTART): владелец цикла начнёт
-    pyencase с самого начала; иначе - подробный отчёт и код 1. Возвращает код
-    возврата pyencase"""
+    puskra с самого начала; иначе - подробный отчёт и код 1. Возвращает код
+    возврата puskra"""
 
     healed, problem = try_heal(problem)
 
@@ -179,7 +179,7 @@ def handle_problem(problem: Problem) -> int:
         return 1
 
     shell.print(
-        "Исправлено - запускаю pyencase заново, с самого начала",
+        "Исправлено - запускаю puskra заново, с самого начала",
         shell.palette.BIGreen,
         shell.fillers.caption,
     )

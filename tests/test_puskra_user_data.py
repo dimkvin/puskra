@@ -1,5 +1,5 @@
 """
-Данные пользователя при удалении ([tool.pyencase.installer].user_data): Windows -
+Данные пользователя при удалении ([tool.puskra.installer].user_data): Windows -
 вопрос деинсталлятора, Linux - debconf при apt remove, apt purge - без вопроса.
 Установщики здесь не запускаются; postrm .deb - настоящий, на временных папках.
 """
@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from pyencase import _core, _installer
+from puskra import _core, _installer
 
 
 @pytest.fixture

@@ -4,7 +4,7 @@
 окно строкой. Годится любому PySide6-проекту - достаточно venv с PySide6.
 
 Сценарий - .py файл хоста с функцией run(stage): что строить и как (тема, подделки,
-данные) - его забота, pyencase о хосте ничего не знает. stage (Stage) даёт то, что
+данные) - его забота, puskra о хосте ничего не знает. stage (Stage) даёт то, что
 нужно каждому сценарию: ожидание с прокруткой цикла событий (и отложенными удалениями -
 см. Stage.wait), щелчок, снимок, описание окна, заметку в вывод. QApplication уже
 создано до загрузки сценария - виджеты можно строить и на уровне модуля.
@@ -29,8 +29,8 @@
         stage.shot(button, "после_щелчка")
         stage.note(stage.describe(button))
 
-Запуск: `python -m tools.pyencase scene сценарий.py [--out ПАПКА] [--live] [-- аргументы]`
-или файлом, без остального pyencase: `python _scene.py сценарий.py ...`. Аргументы после
+Запуск: `python -m tools.puskra scene сценарий.py [--out ПАПКА] [--live] [-- аргументы]`
+или файлом, без остального puskra: `python _scene.py сценарий.py ...`. Аргументы после
 `--` сценарий видит в stage.args.
 """
 
@@ -140,7 +140,7 @@ class Stage:
 
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
-    "аргументы команды - одни и для `pyencase scene`, и для запуска файлом (main)"
+    "аргументы команды - одни и для `puskra scene`, и для запуска файлом (main)"
 
     parser.add_argument("scenario", type=Path, help="файл сценария с функцией run(stage)")
     parser.add_argument(

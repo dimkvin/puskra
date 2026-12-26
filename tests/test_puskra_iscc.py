@@ -1,6 +1,6 @@
 """
 _installer.py::_find_iscc - поиск компилятора Inno Setup. Живой сбой
-2026-09-24: Inno Setup 7 установлен, а pyencase его "не видел" - искалась ровно
+2026-09-24: Inno Setup 7 установлен, а puskra его "не видел" - искалась ровно
 'Inno Setup 6'. Реестр и файловая система подменяются, чтобы тест не зависел от того,
 что реально стоит на машине (и работал на любой ОС).
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _installer
+from puskra import _installer
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def machine(monkeypatch, tmp_path):
     for folder in (program_files, program_files_x86, local_app_data / "Programs"):
         folder.mkdir(parents=True)
 
-    for name in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "LocalAppData", "PYENCASE_ISCC"):
+    for name in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "LocalAppData", "PUSKRA_ISCC"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ProgramFiles", str(program_files))
     monkeypatch.setenv("ProgramFiles(x86)", str(program_files_x86))
@@ -98,23 +98,23 @@ def test_iscc_on_path_wins(machine, monkeypatch, tmp_path):
 def test_explicit_path_wins_over_everything(machine, monkeypatch, tmp_path):
     install(machine["pf"] / "Inno Setup 7")
     chosen = install(tmp_path / "chosen")
-    monkeypatch.setenv("PYENCASE_ISCC", str(chosen))
+    monkeypatch.setenv("PUSKRA_ISCC", str(chosen))
 
     assert _installer._find_iscc() == chosen
 
 
 def test_explicit_path_that_does_not_exist_is_an_error_not_a_silent_fallback(machine, monkeypatch, tmp_path):
     install(machine["pf"] / "Inno Setup 7")
-    monkeypatch.setenv("PYENCASE_ISCC", str(tmp_path / "nope" / "ISCC.exe"))
+    monkeypatch.setenv("PUSKRA_ISCC", str(tmp_path / "nope" / "ISCC.exe"))
 
-    with pytest.raises(FileNotFoundError, match="PYENCASE_ISCC"):
+    with pytest.raises(FileNotFoundError, match="PUSKRA_ISCC"):
         _installer._find_iscc()
 
 
 def test_a_folder_without_iscc_is_not_a_hit(machine):
     (machine["pf"] / "Inno Setup 7").mkdir()
 
-    with pytest.raises(FileNotFoundError, match="PYENCASE_ISCC"):
+    with pytest.raises(FileNotFoundError, match="PUSKRA_ISCC"):
         _installer._find_iscc()
 
 
@@ -123,4 +123,4 @@ def test_not_found_message_says_where_it_looked_and_how_to_point_at_it(machine):
         _installer._find_iscc()
 
     text = str(caught.value)
-    assert "PATH" in text and "реестре" in text and "PYENCASE_ISCC" in text
+    assert "PATH" in text and "реестре" in text and "PUSKRA_ISCC" in text

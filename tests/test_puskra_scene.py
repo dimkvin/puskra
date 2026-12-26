@@ -17,7 +17,7 @@ PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
 
 def _run_scene(scenario_text: str, tmp_path: Path, *args: str):
-    "сценарий из текста - файлом в tmp_path; запуск файлом _scene.py, вывод - в utf-8 (см. test_pyencase_screenshot)"
+    "сценарий из текста - файлом в tmp_path; запуск файлом _scene.py, вывод - в utf-8 (см. test_puskra_screenshot)"
 
     scenario = tmp_path / "scenario.py"
     scenario.write_text(scenario_text, encoding="utf-8")

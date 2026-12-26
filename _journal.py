@@ -20,21 +20,21 @@ def redact(text):
 
 def snapshot(root, history, release):
     lines = [*history, *(release.log if release else ())]
-    path = root / "output" / "pyencase.log"
+    path = root / "output" / "puskra.log"
     try:
         if path.is_file() and not path.is_symlink():
             with path.open("rb") as stream:
                 stream.seek(max(0, os.fstat(stream.fileno()).st_size - 10000))
                 lines.insert(0, stream.read(10000).decode(errors="replace"))
     except OSError:
-        lines.insert(0, "Не удалось прочитать output/pyencase.log.")
+        lines.insert(0, "Не удалось прочитать output/puskra.log.")
     return redact("\n".join(lines))
 
 
 def save(root, text):
     folder = root / "output"
     folder.mkdir(exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, prefix="pyencase-session-",
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, prefix="puskra-session-",
                                      suffix=".log", delete=False) as stream:
         stream.write(text + "\n")
     return Path(stream.name)

@@ -1,5 +1,5 @@
 """
-pyencase - команды: разбор аргументов и диспетчеризация (см. run_cli).
+puskra - команды: разбор аргументов и диспетчеризация (см. run_cli).
 
 Сами команды живут в соседних модулях по смыслу - _compile (сборка), _installer
 (системный пакет и доставка), _submodules (git-сабмодули), _venv (обновление
@@ -76,7 +76,7 @@ def _deploy_confirm_parent() -> argparse.ArgumentParser:
         "--yes",
         action="store_true",
         help="сразу ДА на вопрос 'отправить готовый exe/bin (или папку сборки у build) "
-        "в deploy_dir?', без единого вопроса (см. [tool.pyencase].deploy_dir)",
+        "в deploy_dir?', без единого вопроса (см. [tool.puskra].deploy_dir)",
     )
     group.add_argument("-n", "--no", action="store_true", help="сразу НЕТ на тот же вопрос")
     return parent
@@ -96,8 +96,8 @@ def _target_parent() -> argparse.ArgumentParser:
         nargs="?",
         default="1",
         help="что собирать: '1'/'2'/'3'/... - номер цели по порядку объявления в "
-        "[[tool.pyencase.targets]] (по умолчанию '1'; без единого [[targets]] "
-        "вовсе - весь [tool.pyencase] как есть, тем же духом, что и раньше), "
+        "[[tool.puskra.targets]] (по умолчанию '1'; без единого [[targets]] "
+        "вовсе - весь [tool.puskra] как есть, тем же духом, что и раньше), "
         "'все'/'all' (все цели разом)",
     )
     return parent
@@ -107,9 +107,9 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     "argparse не трогает ANSI-коды внутри строк - раскрашенное описание почти бесплатно, без кастомного HelpFormatter"
 
     usage_note = (
-        f"{shell.palette.BIWhite}pyencase [аргумент]\n"
-        "  - если pyencase установлен как отдельная команда\n"
-        "python3 -m tools.pyencase [аргумент]\n"
+        f"{shell.palette.BIWhite}puskra [аргумент]\n"
+        "  - если puskra установлен как отдельная команда\n"
+        "python3 -m tools.puskra [аргумент]\n"
         f"  - если подключён сабмодулем внутри проекта (более общий случай){shell.palette.NC}"
     )
 
@@ -121,7 +121,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     # колонки - как у общего списка команд выше (argparse: отступ 4, описание с 24-й)
 
     parser = argparse.ArgumentParser(
-        prog="pyencase",
+        prog="puskra",
         description=usage_note,
         epilog=ai_section,
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -138,8 +138,8 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     _venv.add_commands(subparsers)
     init = subparsers.add_parser("init", help="создать проект с main.py и README в новой папке")
     init.add_argument("directory", type=Path, help="новый каталог, например my-app")
-    subparsers.add_parser("tui", help="панель проекта в терминале (pyencase-cli[tui])")
-    subparsers.add_parser("publish", help="пошаговая публикация на TestPyPI или PyPI (pyencase-cli[tui])")
+    subparsers.add_parser("tui", help="панель проекта в терминале (puskra[tui])")
+    subparsers.add_parser("publish", help="пошаговая публикация на TestPyPI или PyPI (puskra[tui])")
     subparsers.add_parser(
         "sync",
         help="обновить или докачать подмодули проекта через системный Git",
@@ -176,7 +176,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "installer",
         parents=[deploy_parent, target_parent],
         help="собрать системный пакет (.deb/Inno Setup .exe) из готовой Nuitka-сборки, "
-        "см. [tool.pyencase.installer] в pyproject.toml",
+        "см. [tool.puskra.installer] в pyproject.toml",
     )
     flash_parser = subparsers.add_parser(
         "flash",
@@ -281,7 +281,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 
 
 def _for_each_target(target_confs: list[dict] | None, step: Callable[[], int], *, stamp: bool = True) -> int:
-    """step() по очереди для каждой выбранной цели сборки ([[tool.pyencase.targets]], см.
+    """step() по очереди для каждой выбранной цели сборки ([[tool.puskra.targets]], см.
     resolve_targets): на время шага _core.proj_conf - конфигурация этой цели, stamp - сначала
     проставить версию и видимое имя в её пакет (set_mod_meta). step возвращает код выхода;
     первый ненулевой останавливает остальные цели и становится кодом команды"""
@@ -336,15 +336,15 @@ def _dispatch(argv: list[str]) -> int:
         except (ValueError, OSError) as exc:
             shell.print(f"Не удалось создать проект: {exc}")
             return 1
-        shell.print(f"Проект создан: {args.directory}. Перейди в каталог и выполни pyencase run.")
+        shell.print(f"Проект создан: {args.directory}. Перейди в каталог и выполни puskra run.")
         return 0
 
     if args.command in {"tui", "publish"}:
         try:
             from ._tui import launch
         except ModuleNotFoundError as exc:
-            shell.print(f"Не найден {exc.name}. Установи pyencase-cli[tui] или выполни "
-                        "python3 -m tools.pyencase upgrade --sync-only и запусти .venv/bin/pyencase.")
+            shell.print(f"Не найден {exc.name}. Установи puskra[tui] или выполни "
+                        "python3 -m tools.puskra upgrade --sync-only и запусти .venv/bin/puskra.")
             return 1
         return launch(Path.cwd(), publish=args.command == "publish")
 
@@ -359,7 +359,7 @@ def _dispatch(argv: list[str]) -> int:
     # которому лончер решает, готовить ли окружение
     if needs_project and _core.proj_conf == {}:
         shell.print(
-            "Не найден файл конфигурации проекта pyproject.toml ([project]/[tool.pyencase])",
+            "Не найден файл конфигурации проекта pyproject.toml ([project]/[tool.puskra])",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -418,7 +418,7 @@ def _dispatch(argv: list[str]) -> int:
             # .deb/.exe/.dmg. Раздельные шаги (build/installer) - для тех, кому нужно
             # остановиться между ними. Окружение (git-сабмодули, uv, .venv по uv.lock)
             # к этому моменту уже приведено в порядок лончером (_bootstrap); версии
-            # пакетов он не поднимает (это делает лишь `pyencase upgrade`), так что
+            # пакетов он не поднимает (это делает лишь `puskra upgrade`), так что
             # сборка воспроизводима
             def make_step() -> int:
                 if not pack_from_nuitka(reuse_fresh=True):

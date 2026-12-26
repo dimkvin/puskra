@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _env
-from pyencase._diag import HealFailed
+from puskra import _env
+from puskra._diag import HealFailed
 
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
@@ -38,11 +38,11 @@ def make_venv(root: Path, *, python: bool = True, stamp: bool = False) -> Path:
 ######################## ======================== корень проекта ======================== ########################
 
 
-def test_project_root_is_found_from_cwd_parent_or_pyencase_location(tmp_path):
+def test_project_root_is_found_from_cwd_parent_or_puskra_location(tmp_path):
     root = tmp_path / "proj"
     root.mkdir()
     make_project(root)
-    nested = root / "tools" / "pyencase"
+    nested = root / "tools" / "puskra"
     nested.mkdir(parents=True)
     sub = root / "src" / "deep"
     sub.mkdir(parents=True)
@@ -50,7 +50,7 @@ def test_project_root_is_found_from_cwd_parent_or_pyencase_location(tmp_path):
     assert _env.find_project_root(root, nested) == root.resolve()
     assert _env.find_project_root(root / "src", nested) == root.resolve(), "cwd на уровень ниже корня"
     assert _env.find_project_root(sub, nested) == root.resolve(), (
-        "cwd глубоко внутри - находим по расположению pyencase"
+        "cwd глубоко внутри - находим по расположению puskra"
     )
 
     (tmp_path / "elsewhere").mkdir()
@@ -79,9 +79,9 @@ GITMODULES = """\
 [submodule "src/shared"]
 \tpath = src/shared
 \turl = https://TOKEN123@git.example.ru:3000/x/shared.git
-[submodule "tools/pyencase"]
-\tpath = tools/pyencase
-\turl = https://TOKEN123@git.example.ru:3000/x/pyencase.git
+[submodule "tools/puskra"]
+\tpath = tools/puskra
+\turl = https://TOKEN123@git.example.ru:3000/x/puskra.git
 """
 
 
@@ -90,7 +90,7 @@ def test_gitmodules_are_parsed_into_path_and_url(tmp_path):
 
     assert _env.read_gitmodules(tmp_path) == [
         ("src/shared", "https://TOKEN123@git.example.ru:3000/x/shared.git"),
-        ("tools/pyencase", "https://TOKEN123@git.example.ru:3000/x/pyencase.git"),
+        ("tools/puskra", "https://TOKEN123@git.example.ru:3000/x/puskra.git"),
     ]
 
 
@@ -98,14 +98,14 @@ def test_uninitialized_submodules_are_empty_missing_or_without_dot_git(tmp_path)
     (tmp_path / ".gitmodules").write_text(GITMODULES)
     (tmp_path / "src" / "shared").mkdir(parents=True)  # пустая папка - как после `git clone` без --recurse-submodules
 
-    assert _env.uninitialized_submodules(tmp_path) == ["src/shared", "tools/pyencase"]
+    assert _env.uninitialized_submodules(tmp_path) == ["src/shared", "tools/puskra"]
 
     (tmp_path / "src" / "shared" / ".git").write_text("gitdir: ../../.git/modules/shared")
     (tmp_path / "src" / "shared" / "code.py").write_text("")
-    assert _env.uninitialized_submodules(tmp_path) == ["tools/pyencase"]
+    assert _env.uninitialized_submodules(tmp_path) == ["tools/puskra"]
 
     (tmp_path / "src" / "shared" / ".git").unlink()
-    assert _env.uninitialized_submodules(tmp_path) == ["src/shared", "tools/pyencase"], (
+    assert _env.uninitialized_submodules(tmp_path) == ["src/shared", "tools/puskra"], (
         "прерванный клон без .git - недокачан"
     )
 
@@ -163,7 +163,7 @@ def test_env_state_walks_from_no_venv_to_ready(tmp_path):
 
     (root / ".venv" / "bin" / "python").symlink_to(sys.executable)
     assert "нет штампа" in _env.env_state(root, PACKAGE_DIR), (
-        "python есть, но синхронизации pyencase не было (например сбой ensurepip оставил пустой venv)"
+        "python есть, но синхронизации puskra не было (например сбой ensurepip оставил пустой venv)"
     )
 
     _env.write_stamp(root, PACKAGE_DIR)

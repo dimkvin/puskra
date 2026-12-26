@@ -109,7 +109,7 @@ def _requirement_name(spec: str) -> str:
 
 
 def nuitka_plugins() -> list[str]:
-    """Плагины Nuitka (--enable-plugins). Явный [tool.pyencase.nuitka].plugins - как задан
+    """Плагины Nuitka (--enable-plugins). Явный [tool.puskra.nuitka].plugins - как задан
     (пустой список - ни одного); не задан - по зависимостям проекта: есть PySide6 - pyside6
     и т.п. (см. _PLUGINS_BY_DEPENDENCY). Проект без Qt плагин Qt не получает"""
 
@@ -129,7 +129,7 @@ QT_TRANSLATIONS_DEST = "PySide6/Qt/translations"
 
 
 def qt_translation_files() -> list[str]:
-    """Переводы самой Qt в сборку (--include-data-files): [tool.pyencase.nuitka].qt_translations -
+    """Переводы самой Qt в сборку (--include-data-files): [tool.puskra.nuitka].qt_translations -
     имена каталогов без .qm ("qtbase_ru"). Nuitka кладёт переводы Qt только вместе с
     QtWebEngine - без этого стандартные окна Qt (выбор файла, вопросы) и меню полей ввода в
     сборке всегда по-английски. Каталога нет у установленного PySide6 - сборка без него, с
@@ -186,8 +186,8 @@ def windows_pyside6_runtime_files() -> list[str]:
 def nuitka_version_info() -> list[str]:
     """Сведения о файле (свойства exe на Windows, Info.plist на macOS): продукт, компания,
     копирайт. Берутся из уже заданного - видимого имени (display_name), организации-издателя
-    ([tool.pyencase.installer].vendor_org) и авторов ([project].authors); свои значения -
-    product_name/company_name/copyright в [tool.pyencase.nuitka]. Компании нет нигде - опция
+    ([tool.puskra.installer].vendor_org) и авторов ([project].authors); свои значения -
+    product_name/company_name/copyright в [tool.puskra.nuitka]. Компании нет нигде - опция
     не передаётся (в свойствах файла поле просто пустое)"""
 
     conf = _core.proj_conf
@@ -266,7 +266,7 @@ def _prepare_onefile_binary_dirs(output_dir: Path):
     conf = _core.proj_conf
     configured = (conf.get("nuitka") or {}).get("onefile_binary_dirs") or {}
     if not isinstance(configured, dict):
-        raise ValueError("[tool.pyencase.nuitka].onefile_binary_dirs должен быть TOML-словарём.")
+        raise ValueError("[tool.puskra.nuitka].onefile_binary_dirs должен быть TOML-словарём.")
     if not configured or current_platform().name != "windows":
         return [], set(), [], None
 
@@ -280,7 +280,7 @@ def _prepare_onefile_binary_dirs(output_dir: Path):
     staged_dirs: list[Path] = []
     escaped_package_name = package_name.replace("'", "''")
     config_entries = ["---", f"- module-name: '{escaped_package_name}'", "  dlls:"]
-    config_path = output_dir / "pyencase-onefile-binaries.nuitka-package.config.yml"
+    config_path = output_dir / "puskra-onefile-binaries.nuitka-package.config.yml"
     try:
         for index, (source_value, target_value) in enumerate(configured.items()):
             source_name = str(source_value).replace("\\", "/").strip()
@@ -300,7 +300,7 @@ def _prepare_onefile_binary_dirs(output_dir: Path):
             if not source.is_dir():
                 raise FileNotFoundError(f"Каталог onefile_binary_dirs не найден: {source}")
 
-            stage_name = f"__pyencase_onefile_payload_{index}"
+            stage_name = f"__puskra_onefile_payload_{index}"
             staged = package_dir / stage_name
             if staged.exists():
                 raise FileExistsError(f"Временный каталог сборки уже существует: {staged}")
@@ -365,7 +365,7 @@ def pack_from_nuitka_onefile() -> bool:
     build_platform = current_platform()
     if build_platform.name not in {"linux", "windows"}:
         shell.print(
-            "Однофайловая portable-сборка pyencase пока поддерживается только на Linux и Windows.",
+            "Однофайловая portable-сборка puskra пока поддерживается только на Linux и Windows.",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -471,7 +471,7 @@ def pack_from_nuitka(debug: bool = False, *, reuse_fresh: bool = False) -> bool:
         f"--output-dir={_output_dir()}",
         *nuitka_version_info(),
         f"--lto={nuitka.get('lto') or 'yes'}",
-        # [tool.pyencase.nuitka].lto: "yes" - лучшая оптимизация, но линковка однопоточная и
+        # [tool.puskra.nuitka].lto: "yes" - лучшая оптимизация, но линковка однопоточная и
         # на большом проекте идёт десятки минут; "no" - сборка в разы быстрее; "auto" - решает Nuitka
         ## размер сборки: пакеты для тестов и установки в рантайме не нужны
         "--noinclude-default-mode=error",

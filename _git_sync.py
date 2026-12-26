@@ -99,7 +99,7 @@ def rename(repo, old, new, swap=False):
     if not swap:
         git(repo, "branch", "-m", old, new)
         return
-    temp = "pyencase-swap-" + uuid4().hex
+    temp = "puskra-swap-" + uuid4().hex
     git(repo, "branch", "-m", old, temp)
     try:
         git(repo, "branch", "-m", new, old)
@@ -159,7 +159,7 @@ class Preview:
             raise ValueError("Выбери новое имя ветки.")
         if not commits or any(c.merge for c in commits):
             raise ValueError("Выбери непустой линейный диапазон без merge-коммитов.")
-        self.temp = tempfile.TemporaryDirectory(prefix="pyencase-sync-")
+        self.temp = tempfile.TemporaryDirectory(prefix="puskra-sync-")
         self.repo = Path(self.temp.name)
         self.mapping = []
         try:

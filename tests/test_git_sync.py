@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from pyencase._git_sync import LinkMismatch, Preview, branches, git, history, rename, text
+from puskra._git_sync import LinkMismatch, Preview, branches, git, history, rename, text
 
 pytestmark = pytest.mark.skipif(not shutil.which("git"), reason="Git required")
 
@@ -122,7 +122,7 @@ def test_branch_choices(pair):
 def test_mouse_transfer(pair, monkeypatch, tmp_path):
     pytest.importorskip("textual")
     pytest.importorskip("keyring")
-    from pyencase._tui import HOME, Panel
+    from puskra._tui import HOME, Panel
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
 
     async def drive():

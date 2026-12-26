@@ -19,7 +19,7 @@ def entrypoint(conf: dict) -> list[str]:
     explicit = conf.get("run")
     if explicit is not None:
         if not isinstance(explicit, str) or not explicit.strip():
-            raise ValueError("tool.pyencase.run: укажи имя модуля или путь к .py")
+            raise ValueError("tool.puskra.run: укажи имя модуля или путь к .py")
         if explicit.endswith(".py"):
             script = root / explicit
             if not script.is_file():
@@ -36,7 +36,7 @@ def entrypoint(conf: dict) -> list[str]:
     for script in (root / "main.py", src / "main.py"):
         if script.is_file():
             return [str(script)]
-    raise ValueError('Не найдена точка входа. Укажи run = "my_app" или run = "main.py" в [tool.pyencase].')
+    raise ValueError('Не найдена точка входа. Укажи run = "my_app" или run = "main.py" в [tool.puskra].')
 
 
 def show_error(text: str) -> None:
@@ -59,7 +59,7 @@ def show_error(text: str) -> None:
                 break
         else:
             return
-    directory = Path(tempfile.mkdtemp(prefix="pyencase-"))
+    directory = Path(tempfile.mkdtemp(prefix="puskra-"))
     trace = directory / "trace.txt"
     try:
         trace.write_text(text, encoding="utf-8")
@@ -109,7 +109,7 @@ def run_project(conf: dict, arguments: list[str], *, terminal: bool) -> int:
         already_tried("app-exit-75")
     if code and code not in (130, -2):
         details = strip_ansi(mask_secrets(tail.decode("utf-8", errors="replace")))
-        message = f"pyencase run: {conf.get('modname') or root.name} — exit {code}"
+        message = f"puskra run: {conf.get('modname') or root.name} — exit {code}"
         if sys.stderr is not None:
             print(message, file=sys.stderr)
         if terminal and not os.getenv("CI"):

@@ -1,5 +1,5 @@
 """
-pyencase для любого проекта: что раньше было зашито под конфигуратор, теперь берётся
+puskra для любого проекта: что раньше было зашито под конфигуратор, теперь берётся
 из конфигурации проекта - плагины Nuitka (по зависимостям), Python-флаги, LTO, сведения о файле
 (продукт/компания/копирайт), язык установщика. Плюс команды flash (готовый пакет на
 флешку) и vsix (ссылка на расширение VS Code), одна функция сборки PyInstaller'ом и
@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _cli, _compile, _core, _installer, _platform, _vsix
-from pyencase._console import TeeResult
+from puskra import _cli, _compile, _core, _installer, _platform, _vsix
+from puskra._console import TeeResult
 
 
 @pytest.fixture
@@ -222,7 +222,7 @@ def test_nuitka_onefile_embeds_configured_binary_dirs_without_sidecar(conf, monk
         seen["args"] = list(args)
         config_arg = next(arg.split("=", 1)[1] for arg in args if arg.startswith("--user-package-configuration-file="))
         config_text = Path(config_arg).read_text(encoding="utf-8")
-        stage = Path(entrypoint) / "__pyencase_onefile_payload_0"
+        stage = Path(entrypoint) / "__puskra_onefile_payload_0"
         assert (stage / "dd.exe").read_bytes() == b"vendor-dd"
         assert (stage / "xz.exe").read_bytes() == b"vendor-xz"
         assert (stage / "libxz.dll").read_bytes() == b"vendor-dll"
@@ -242,8 +242,8 @@ def test_nuitka_onefile_embeds_configured_binary_dirs_without_sidecar(conf, monk
     portable = output / "portable"
     assert (portable / seen["filename"]).is_file()
     assert not (portable / "vendor_tools").exists()
-    assert not (tmp_path / "src" / "my_app" / "__pyencase_onefile_payload_0").exists()
-    assert not (portable / "pyencase-onefile-binaries.nuitka-package.config.yml").exists()
+    assert not (tmp_path / "src" / "my_app" / "__puskra_onefile_payload_0").exists()
+    assert not (portable / "puskra-onefile-binaries.nuitka-package.config.yml").exists()
 
 
 def test_nuitka_debug_onefile_embeds_configured_binary_dirs(conf, monkeypatch, tmp_path):
@@ -266,7 +266,7 @@ def test_nuitka_debug_onefile_embeds_configured_binary_dirs(conf, monkeypatch, t
 
     def fake_compile(entrypoint, *args):
         config_arg = next(arg.split("=", 1)[1] for arg in args if arg.startswith("--user-package-configuration-file="))
-        stage = Path(entrypoint) / "__pyencase_onefile_payload_0"
+        stage = Path(entrypoint) / "__puskra_onefile_payload_0"
         seen["stage_files"] = sorted(path.name for path in stage.iterdir())
         seen["config"] = Path(config_arg).read_text(encoding="utf-8")
         return True
@@ -276,8 +276,8 @@ def test_nuitka_debug_onefile_embeds_configured_binary_dirs(conf, monkeypatch, t
     assert _compile.pack_from_nuitka(debug=True) is True
     assert seen["stage_files"] == ["dd.exe", "liblzma.dll", "xz.exe"]
     assert "dest_path: 'DiskStreamTools'" in seen["config"]
-    assert not (tmp_path / "src" / "my_app" / "__pyencase_onefile_payload_0").exists()
-    assert not (output / "pyencase-onefile-binaries.nuitka-package.config.yml").exists()
+    assert not (tmp_path / "src" / "my_app" / "__puskra_onefile_payload_0").exists()
+    assert not (output / "puskra-onefile-binaries.nuitka-package.config.yml").exists()
 
 
 def test_nuitka_onefile_preserves_windows_icon_and_console_options(conf, monkeypatch, tmp_path):
@@ -370,7 +370,7 @@ def test_macos_builders_receive_native_icon(conf, monkeypatch, tmp_path):
     monkeypatch.setattr(_compile, "nuitka_interpret_and_compile", lambda path, *args: seen.extend(args) or True)
     assert _compile.pack_from_pyinstaller(onefile=False)
     assert _compile.pack_from_nuitka(debug=True)
-    icon = Path("output/pyencase-app.icns")
+    icon = Path("output/puskra-app.icns")
     assert icon.read_bytes() == b"icns"
     assert f"--macos-app-icon={icon}" in seen
     assert f"--icon={icon.absolute()}" in seen
@@ -412,7 +412,7 @@ def test_wizard_image_is_opt_in(conf, tmp_path):
 
 
 def test_desktop_icon_task_speaks_the_wizard_language(conf, tmp_path):
-    "стандартные сообщения Inno Setup, а не русский текст, зашитый в pyencase"
+    "стандартные сообщения Inno Setup, а не русский текст, зашитый в puskra"
 
     script = iss_script(tmp_path)
 
@@ -551,7 +551,7 @@ def test_dmg_first_launch_note_speaks_the_installer_language(conf, monkeypatch, 
 
 
 def test_qt_translations_go_into_the_build_where_qt_looks_for_them(conf):
-    """[tool.pyencase.nuitka].qt_translations - каталоги переводов Qt из установленного PySide6
+    """[tool.puskra.nuitka].qt_translations - каталоги переводов Qt из установленного PySide6
     в сборку (Nuitka сама кладёт их только с QtWebEngine); нет настройки - ничего"""
 
     assert _compile.qt_translation_files() == []

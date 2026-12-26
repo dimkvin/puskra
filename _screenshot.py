@@ -15,8 +15,8 @@ QApplication.__init__ подменяется так, чтобы СРАЗУ ПО�
 поднимает именно QApplication (не голый QCoreApplication) - GUI-скрипту без
 него в принципе не обойтись.
 
-Использование (напрямую или через `python -m tools.pyencase screenshot ...`):
-    python -m tools.pyencase._screenshot <target.py> [output_prefix] [wait_ms]
+Использование (напрямую или через `python -m tools.puskra screenshot ...`):
+    python -m tools.puskra._screenshot <target.py> [output_prefix] [wait_ms]
 
     output_prefix - куда сохранять (по умолчанию "screenshot" в текущей
     директории): <output_prefix>_<N>_<ИмяКласса>.png, по одному файлу на

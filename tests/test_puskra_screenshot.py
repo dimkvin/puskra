@@ -2,7 +2,7 @@
 _screenshot.py - скриншот offscreen-Qt-скрипта без живого дисплея
 (см. её докстринг). Настоящий subprocess, не в процессе pytest: инструмент по
 смыслу и есть отдельный процесс со своей QApplication, а вторую в процессе, где
-Qt-приложение уже живёт, Qt поднять не даёт. Нужен PySide6 - сам pyencase от него
+Qt-приложение уже живёт, Qt поднять не даёт. Нужен PySide6 - сам puskra от него
 не зависит, поэтому без него тесты пропускаются.
 """
 
@@ -32,7 +32,7 @@ def _run_screenshot(target: Path, output_prefix: Path, wait_ms: int = 300):
 
     return subprocess.run(
         [sys.executable, str(PACKAGE_DIR / "_screenshot.py"), str(target), str(output_prefix), str(wait_ms)],
-        # файлом, не модулем пакета: инструмент самодостаточен и работает без остального pyencase
+        # файлом, не модулем пакета: инструмент самодостаточен и работает без остального puskra
         cwd=PACKAGE_DIR,
         capture_output=True,
         text=True,

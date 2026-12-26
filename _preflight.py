@@ -196,7 +196,7 @@ def _problems_from(items: list[Item]) -> list[Problem]:
                 key="resync-env",
                 title="Окружение проекта неполное: " + ", ".join(item.name for item in resync),
                 details="\n".join(f"{item.name}: {item.detail}" for item in resync),
-                hints=["Удали .venv и повтори (rm -rf .venv && make) - если повторяется, сообщи разработчику pyencase"],
+                hints=["Удали .venv и повтори (rm -rf .venv && make) - если повторяется, сообщи разработчику puskra"],
                 heal=invalidate,
                 heal_note="Пометил окружение устаревшим - при перезапуске uv sync доустановит недостающее",
             )
@@ -305,7 +305,7 @@ def diagnose_build_failure(output: str, what: str = "Nuitka") -> bool:
             hints += network_hints(["permission"])
         if not hints:
             hints.append(
-                f"Причина не опознана автоматически - смотри последние строки {what} выше и полный лог output/pyencase.log"
+                f"Причина не опознана автоматически - смотри последние строки {what} выше и полный лог output/puskra.log"
             )
 
         problem = Problem(
@@ -378,7 +378,7 @@ def run_doctor(confs: list[dict]) -> int:
     line(
         bool(uv),
         "uv",
-        f"{uv} ({_uv.uv_version(uv)})" if uv else f"не найден (pyencase скачает сам в {_uv.cache_root()})",
+        f"{uv} ({_uv.uv_version(uv)})" if uv else f"не найден (puskra скачает сам в {_uv.cache_root()})",
     )
 
     state = _env.env_state(root, package_dir)

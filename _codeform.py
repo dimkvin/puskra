@@ -30,7 +30,7 @@ BINARY_EXTENSIONS = {
 }
 
 OUTPUT_FILE = "project_dump.txt"
-_SNAPSHOT_HEADER = "PYENCASE SNAPSHOT: 1"
+_SNAPSHOT_HEADER = "PUSKRA SNAPSHOT: 1"
 _HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 _UNIFIED_HUNK = re.compile(rb"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
 _FAILED_HUNK = re.compile(r"Hunk #([0-9]+) FAILED at ([0-9]+)\.")
@@ -153,7 +153,7 @@ def _collect_git_files(root: Path, output_path: Path) -> tuple[list[tuple[PurePo
     if result.returncode:
         raise RuntimeError(
             "Не удалось получить список файлов через git ls-files. "
-            "Каталог должен находиться внутри Git-репозитория; pyencase не выполняет git init.\n"
+            "Каталог должен находиться внутри Git-репозитория; puskra не выполняет git init.\n"
             + _git_error(result)
         )
 
@@ -176,7 +176,7 @@ def _collect_git_files(root: Path, output_path: Path) -> tuple[list[tuple[PurePo
         path = root.joinpath(*relative.parts)
         # Резервные копии не являются исходниками проекта для AI-снимка.
         # Исключаем их и тогда, когда файлы уже отслеживаются Git.
-        if ".pyencase-backup" in relative.parts:
+        if {".puskra-backup", ".pyencase-backup"}.intersection(relative.parts):
             excluded += 1
             continue
         if path.resolve(strict=False) == output_resolved:
@@ -242,7 +242,7 @@ def _line_ending(content: str) -> str:
 
 def _snapshot_digest(files: list[tuple[PurePosixPath, Path, str]]) -> str:
     """Stable SHA-256 of the included relative paths and exact UTF-8 contents."""
-    digest = hashlib.sha256(b"PYENCASE SNAPSHOT CONTENTS 1\0")
+    digest = hashlib.sha256(b"PUSKRA SNAPSHOT CONTENTS 1\0")
     for relative, _path, content in files:
         name = relative.as_posix().encode("utf-8")
         data = content.encode("utf-8")
@@ -313,7 +313,7 @@ def _snapshot_separator(files: list[tuple[PurePosixPath, Path, str]]) -> str:
         digest.update(b"\0")
         digest.update(content.encode("utf-8"))
         digest.update(b"\n")
-    base = f"@@PYENCASE-FILE-{digest.hexdigest()}@@"
+    base = f"@@PUSKRA-FILE-{digest.hexdigest()}@@"
     # Не допускаем совпадения маркера с текстом ни одного файла.
     suffix = 0
     separator = base
@@ -337,7 +337,7 @@ def pack_code(root_path: Path | str = ".", output_path: Path | str = OUTPUT_FILE
         top = _git(root, "rev-parse", "--show-toplevel")
         if top.returncode:
             raise RuntimeError(
-                "Каталог не принадлежит Git-репозиторию. pyencase не выполняет git init.\n" + _git_error(top)
+                "Каталог не принадлежит Git-репозиторию. puskra не выполняет git init.\n" + _git_error(top)
             )
         top_bytes = top.stdout[:-1] if top.stdout.endswith(b"\n") else top.stdout
         repo_root = Path(os.fsdecode(top_bytes)).resolve()
@@ -866,7 +866,7 @@ def _write_unpack_report(
 ) -> None:
     """Записывает результат; автоматический отчёт не перезаписывает существующие файлы."""
     report = {
-        "schema": "pyencase.patch-report.v1",
+        "schema": "puskra.patch-report.v1",
         "status": status,
         "format": patch_format,
         "patch_sha256": patch_sha256,
@@ -1019,8 +1019,8 @@ def patch_feedback(
     try:
         patch = patch_path.read_bytes()
         report = json.loads(report_path.read_text(encoding="utf-8"))
-        if not isinstance(report, dict) or report.get("schema") != "pyencase.patch-report.v1":
-            raise ValueError("ожидался отчёт pyencase.patch-report.v1.")
+        if not isinstance(report, dict) or report.get("schema") not in ("puskra.patch-report.v1", "pyencase.patch-report.v1"):
+            raise ValueError("ожидался отчёт puskra.patch-report.v1.")
         if report.get("patch_sha256") != hashlib.sha256(patch).hexdigest():
             raise ValueError("SHA-256 патча не совпадает с отчётом.")
         if report.get("status") == "apply_failed":

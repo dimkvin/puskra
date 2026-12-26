@@ -1,6 +1,6 @@
 """
 Упаковка готовой сборки в системный пакет (.deb на Linux, Inno Setup .exe на
-Windows, .dmg на macOS) и её доставка: в [tool.pyencase].deploy_dir (см.
+Windows, .dmg на macOS) и её доставка: в [tool.puskra].deploy_dir (см.
 install_package) или в любую указанную папку (см. copy_package_to).
 """
 
@@ -36,7 +36,7 @@ def _vendor_excludes() -> list[str]:
 
 def _is_vendor_data_file(path: Path) -> bool:
     """Файл достоин попасть в заводскую копию vendor-данных - см.
-    [tool.pyencase.installer].vendor_exclude (glob-паттерны, например "*.yaml",
+    [tool.puskra.installer].vendor_exclude (glob-паттерны, например "*.yaml",
     "readme.txt" - дев-документация/исходники, приложению не нужны) + всегда
     исключённый служебный .git сабмодуля."""
 
@@ -73,7 +73,7 @@ def _vendor_org() -> str:
 
 def _language() -> str:
     """язык, на котором установщик говорит с пользователем: мастер Inno Setup, памятка в
-    .dmg - [tool.pyencase.installer].language, по умолчанию русский"""
+    .dmg - [tool.puskra.installer].language, по умолчанию русский"""
 
     return str(_core.proj_conf["installer"].get("language") or "russian")
 
@@ -114,10 +114,10 @@ def dmg_path(output_dir: Path) -> Path:
 
 def install_package(*, force: bool | None = None):
     """Собрать системный пакет из уже готовой сборки Nuitka (output/<имя_пакета>.dist/,
-    на macOS - <имя_пакета>.app; см. `python -m tools.pyencase make`): .deb на linux
+    на macOS - <имя_пакета>.app; см. `python -m tools.puskra make`): .deb на linux
     (/opt/<vendor_org>/<пакет> + симлинк в /usr/bin), инсталлятор Inno Setup (.exe) на
     windows (Program Files\\<vendor_org>\\<Имя>), образ .dmg на macOS - требует секцию
-    [tool.pyencase.installer] в pyproject.toml проекта (см.
+    [tool.puskra.installer] в pyproject.toml проекта (см.
     example_pyproject.toml). vendor_data_dirs (заводские данные: конфиги, темы,
     шрифты) едут рядом с бинарником read-only, per-user копию досевает уже само
     приложение при первом старте - это забота самого проекта, не installer'а.
@@ -126,7 +126,7 @@ def install_package(*, force: bool | None = None):
 
     if "installer" not in _core.proj_conf:
         shell.print(
-            "Нет секции [tool.pyencase.installer] в pyproject.toml - см. example_pyproject.toml",
+            "Нет секции [tool.puskra.installer] в pyproject.toml - см. example_pyproject.toml",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -136,7 +136,7 @@ def install_package(*, force: bool | None = None):
 
     if not dist_dir.is_dir():
         shell.print(
-            f"{dist_dir} не найден - сначала соберите Nuitka`й: python -m tools.pyencase make",
+            f"{dist_dir} не найден - сначала соберите Nuitka`й: python -m tools.puskra make",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -155,7 +155,7 @@ def install_package(*, force: bool | None = None):
 
 def deploy_package(package_path: Path, *, force: bool | None = None):
     """скопировать готовый пакет (см. install_package) в deploy_dir из
-    [tool.pyencase] (например сетевая шара с готовыми сборками) - если он вообще
+    [tool.puskra] (например сетевая шара с готовыми сборками) - если он вообще
     задан в pyproject.toml, ЕСТЬ ПРЯМО СЕЙЧАС (сеть/шара могут быть недоступны в
     моменте - не роняем сборку из-за этого) и пользователь подтвердил копирование.
     Любой из трёх случаев - тихо ничего не делаем, deploy_dir тут удобство, а не
@@ -227,7 +227,7 @@ def copy_package_to(destination: Path) -> int:
 
     if "installer" not in _core.proj_conf:
         shell.print(
-            "Нет секции [tool.pyencase.installer] в pyproject.toml - пакет не собирается, копировать нечего",
+            "Нет секции [tool.puskra.installer] в pyproject.toml - пакет не собирается, копировать нечего",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -236,7 +236,7 @@ def copy_package_to(destination: Path) -> int:
     package_path = current_platform().package_path(_output_dir())
     if not package_path.is_file():
         shell.print(
-            f"{package_path} не найден - сначала соберите пакет: python -m tools.pyencase make (или installer)",
+            f"{package_path} не найден - сначала соберите пакет: python -m tools.puskra make (или installer)",
             shell.palette.BIRed,
             shell.fillers.warning,
         )
@@ -420,7 +420,7 @@ def _build_deb(dist_dir: Path, output_dir: Path) -> Path:
 @dataclass(frozen=True)
 class FileAssociation:
     """файлы, которые открывает приложение (запуск с путём к файлу первым аргументом) -
-    запись [tool.pyencase.installer].file_associations"""
+    запись [tool.puskra.installer].file_associations"""
 
     extension: str
     "расширение с точкой: .vcbl"
@@ -570,7 +570,7 @@ class UserData:
     """что приложение хранит у пользователя - по именам Qt-приложения
     (QCoreApplication.setOrganizationName/setApplicationName): папки QStandardPaths
     (AppConfigLocation, AppDataLocation, кэш) и QSettings по умолчанию -
-    [tool.pyencase.installer].user_data = { organization = ..., application = ... }"""
+    [tool.puskra.installer].user_data = { organization = ..., application = ... }"""
 
     organization: str
     application: str
@@ -813,7 +813,7 @@ If macOS says the app "is damaged", run in Terminal:
 """,
     ),
 }
-"""памятка внутри .dmg (см. _build_dmg): язык - [tool.pyencase.installer].language (см.
+"""памятка внутри .dmg (см. _build_dmg): язык - [tool.puskra.installer].language (см.
 _language), имя файла и текст. Языка нет в словаре - английская"""
 
 
@@ -881,15 +881,15 @@ def _run_tool(command: list[str], what: str):
 
 def _stable_app_id_guid(homename: str) -> str:
     """GUID для Inno Setup AppId, если он не задан явно в pyproject.toml
-    ([tool.pyencase.installer].app_id_guid) - детерминированный (uuid5 от
+    ([tool.puskra.installer].app_id_guid) - детерминированный (uuid5 от
     homename), поэтому одинаковый между сборками ОДНОГО проекта без необходимости
     вручную генерировать его и хардкодить в конфиге самостоятельно. По этому GUID
     Windows/Inno Setup узнаёт "это обновление уже стоящего приложения", а не
     отдельное новое - если у проекта уже есть более ранние инсталляции со СВОИМ
     ранее захардкоженным GUID, задайте его явно через app_id_guid, иначе апдейт
-    сломается у тех, кто уже поставил сборку до перехода на pyencase."""
+    сломается у тех, кто уже поставил сборку до перехода на puskra."""
 
-    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"pyencase-installer-{homename}")).upper()
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, f"puskra-installer-{homename}")).upper()
 
 
 def _build_windows_installer(dist_dir: Path, output_dir: Path) -> Path:
@@ -1020,16 +1020,16 @@ def _iscc_from_folders() -> list[Path]:
 
 
 def _find_iscc() -> Path:
-    """ISCC.exe (компилятор Inno Setup). Порядок: явный PYENCASE_ISCC -> PATH -> реестр
+    """ISCC.exe (компилятор Inno Setup). Порядок: явный PUSKRA_ISCC -> PATH -> реестр
     -> типичные папки; из найденных в реестре/папках берётся самая НОВАЯ версия (у
     человека могут стоять 6 и 7 рядом). Версия не зашита: раньше искалась только
-    'Inno Setup 6', и установленный Inno Setup 7 pyencase не видел."""
+    'Inno Setup 6', и установленный Inno Setup 7 puskra не видел."""
 
-    explicit = os.environ.get("PYENCASE_ISCC")
+    explicit = os.environ.get("PUSKRA_ISCC")
     if explicit:
         if Path(explicit).is_file():
             return Path(explicit)
-        raise FileNotFoundError(f"PYENCASE_ISCC={explicit} - такого файла нет")
+        raise FileNotFoundError(f"PUSKRA_ISCC={explicit} - такого файла нет")
 
     on_path = shutil.which("ISCC") or shutil.which("ISCC.exe")
     if on_path:
@@ -1042,7 +1042,7 @@ def _find_iscc() -> Path:
     raise FileNotFoundError(
         "ISCC.exe (Inno Setup) не найден ни в PATH, ни в реестре, ни в Program Files/"
         "LocalAppData\\Programs - установите https://jrsoftware.org/isdl.php, добавьте папку с "
-        "ISCC.exe в PATH или укажите путь: set PYENCASE_ISCC=C:\\путь\\ISCC.exe"
+        "ISCC.exe в PATH или укажите путь: set PUSKRA_ISCC=C:\\путь\\ISCC.exe"
     )
 
 

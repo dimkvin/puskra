@@ -1,15 +1,15 @@
 """
-Лончер pyencase: довести машину от "только что склонировали" до "можно собирать"
+Лончер puskra: довести машину от "только что склонировали" до "можно собирать"
 и лишь потом запустить саму команду.
 
-    python3 -m tools.pyencase build
+    python3 -m tools.puskra build
         -> git-сабмодули на месте?          (нет - докачиваем)
         -> uv есть?                         (нет - скачиваем с PyPI, без pip/sudo)
         -> .venv свежий (штамп pyproject+uv.lock)?  (нет - uv sync)
         -> запуск команды ВНУТРИ .venv (python из .venv, не системный)
 
 Каждый шаг - проверка + автоисправление (см. _env, _diag). Исправили - лончер
-перезапускает pyencase с самого начала (не "продолжаем с того же места": после
+перезапускает puskra с самого начала (не "продолжаем с того же места": после
 докачки сабмодулей/установки пакетов состояние процесса могло устареть) и
 проверяет всё заново, пока не дойдёт до команды или не упрётся в то, что сам
 исправить не может - тогда печатает конкретный диагноз (что не так, что делать), а
@@ -17,7 +17,7 @@
 пробуется (см. _diag.already_tried) - бесконечно крутиться по кругу нечему.
 
 Только синтаксис Python 3.8 (см. _console): лончер работает на СИСТЕМНОМ python,
-который может быть старше, чем нужен самой pyencase.
+который может быть старше, чем нужен самой puskra.
 """
 
 from __future__ import annotations
@@ -34,13 +34,13 @@ from ._console import EXIT_RESTART, shell
 from ._diag import STATE_ENV, HealFailed, Problem, handle_problem, new_state_file, report_problem
 
 MAX_ROUNDS = 6
-"сколько раз всего запускать pyencase сначала (первый запуск + перезапуски после исправлений)"
+"сколько раз всего запускать puskra сначала (первый запуск + перезапуски после исправлений)"
 
-READY_ENV = "PYENCASE_ENV_READY"
+READY_ENV = "PUSKRA_ENV_READY"
 "лончер выставляет ребёнку (python из .venv): 'окружение уже проверено, повторно не проверяй'"
 
-SKIP_ENV = "PYENCASE_NO_BOOTSTRAP"
-"аварийный выключатель: PYENCASE_NO_BOOTSTRAP=1 - запустить команду как есть, без проверок окружения"
+SKIP_ENV = "PUSKRA_NO_BOOTSTRAP"
+"аварийный выключатель: PUSKRA_NO_BOOTSTRAP=1 - запустить команду как есть, без проверок окружения"
 
 LEVEL_NONE = 0
 "команде не нужен ни проект, ни окружение (справка, упаковка кода, скриншот, vsix)"
@@ -81,12 +81,12 @@ COMMAND_LEVELS = {
 }
 """какому уровню подготовки соответствует каждая команда (по имени, включая синонимы).
 Незнакомая команда - LEVEL_NONE: пусть argparse внутри _cli сам скажет, что такой нет.
-Список сверяется с настоящим парсером тестом (tests/test_pyencase_bootstrap.py) - забыть
+Список сверяется с настоящим парсером тестом (tests/test_puskra_bootstrap.py) - забыть
 внести сюда новую команду нельзя"""
 
 
 def first_command(args: List[str]) -> Optional[str]:
-    "первая команда в аргументах (не флаг) - None, если её нет (тогда pyencase просто покажет справку)"
+    "первая команда в аргументах (не флаг) - None, если её нет (тогда puskra просто покажет справку)"
 
     for arg in args:
         if not arg.startswith("-"):
@@ -105,11 +105,11 @@ def _run_cli(args: List[str]) -> int:
         report_problem(
             Problem(
                 key="python-too-old",
-                title=f"Этот Python ({version}) слишком старый для pyencase",
+                title=f"Этот Python ({version}) слишком старый для puskra",
                 details=str(exc),
                 hints=[
                     "Нужен Python 3.11+. Для команд, работающих с окружением проекта (make, build, ...) "
-                    "это не требуется - pyencase сам создаст .venv с подходящим Python (через uv)",
+                    "это не требуется - puskra сам создаст .venv с подходящим Python (через uv)",
                     "Для остальных команд (справка, pack_code, screenshot) поставь python 3.11+",
                 ],
             )
@@ -120,12 +120,12 @@ def _run_cli(args: List[str]) -> int:
 
 
 def _warn_if_sudo():
-    "make/pyencase через sudo оставят .venv и кэши во владении root - потом без sudo не удалить и не обновить"
+    "make/puskra через sudo оставят .venv и кэши во владении root - потом без sudo не удалить и не обновить"
 
     if hasattr(os, "geteuid") and os.geteuid() == 0 and os.environ.get("SUDO_USER"):
         shell.print(
-            "pyencase запущен через sudo: созданные .venv и кэш станут принадлежать root и "
-            "потом мешать обычному пользователю. Запускай без sudo (sudo pyencase попросит сам, "
+            "puskra запущен через sudo: созданные .venv и кэш станут принадлежать root и "
+            "потом мешать обычному пользователю. Запускай без sudo (sudo puskra попросит сам, "
             "когда понадобится)",
             shell.palette.BIYellow,
             shell.fillers.warning,
@@ -181,7 +181,7 @@ def _one_pass(package: str, args: List[str]) -> int:
     if command in ("tui", "publish") and not _inside(_env.venv_dir(Path.cwd())):
         # Подмодуль может запускаться системным Python, а extra tui установлен в .venv.
         # Сам просмотр проекта не должен синхронизировать зависимости или Git.
-        if package.startswith("tools.") and (Path.cwd() / "tools" / "pyencase").resolve() == Path(__file__).resolve().parent:
+        if package.startswith("tools.") and (Path.cwd() / "tools" / "puskra").resolve() == Path(__file__).resolve().parent:
             python = _env.venv_python(_env.venv_dir(Path.cwd()))
             if python.is_file():
                 return subprocess.run([str(python), "-m", package, *args]).returncode
@@ -202,7 +202,7 @@ def _one_pass(package: str, args: List[str]) -> int:
 
     os.chdir(root)
     # относительные пути (.venv, pyproject.toml, src/...) дальше везде считаются от корня
-    shell.enable_file_log(root / "output" / "pyencase.log")
+    shell.enable_file_log(root / "output" / "puskra.log")
     _warn_if_sudo()
 
     if command == "sync":
@@ -218,7 +218,7 @@ def _one_pass(package: str, args: List[str]) -> int:
 
     if command != "run" and not _env.is_uv_managed(root):
         return _run_cli(args)
-        # проект без uv.lock/[tool.uv] (например pip-установленный pyencase на чужом
+        # проект без uv.lock/[tool.uv] (например pip-установленный puskra на чужом
         # проекте) - окружение там не наше дело, работаем как раньше, в текущем python
 
     problem = _env.check_venv(root, package_dir, inexact=command == "run")
@@ -231,17 +231,17 @@ def _one_pass(package: str, args: List[str]) -> int:
 
     env = dict(os.environ)
     env[READY_ENV] = str(venv)
-    if command == "run" or package == "_pyencase_source":
+    if command == "run" or package == "_puskra_source":
         # Установленная отдельно команда не обязана быть зависимостью проекта.
-        # Загружаем этот же pyencase, не добавляя чужой site-packages в PYTHONPATH.
+        # Загружаем этот же puskra, не добавляя чужой site-packages в PYTHONPATH.
         return subprocess.run([str(_env.venv_python(venv)), str(package_dir / "__main__.py"), *args], env=env).returncode
     return subprocess.run([str(_env.venv_python(venv)), "-m", package, *args], env=env).returncode
 
 
 def main(package: str, args: List[str]) -> int:
-    """Точка входа лончера. package - имя пакета pyencase для `python -m` (обычно
-    'tools.pyencase', у pip-установленного - 'pyencase'). Владелец цикла - самый
-    внешний лончер (тот, кого запустили руками/make): он и перезапускает pyencase
+    """Точка входа лончера. package - имя пакета puskra для `python -m` (обычно
+    'tools.puskra', у pip-установленного - 'puskra'). Владелец цикла - самый
+    внешний лончер (тот, кого запустили руками/make): он и перезапускает puskra
     после исправлений. Лончеры-дети (python из .venv, перезапуски) владельцем не
     являются - отдают код наверх как есть"""
 
@@ -266,11 +266,11 @@ def main(package: str, args: List[str]) -> int:
                 report_problem(
                     Problem(
                         key="restart-limit",
-                        title=f"pyencase перезапускался {MAX_ROUNDS} раз подряд, но так и не дошёл до команды",
+                        title=f"puskra перезапускался {MAX_ROUNDS} раз подряд, но так и не дошёл до команды",
                         details="Каждое исправление находило следующую проблему - остановился, чтобы не крутиться вечно",
                         hints=[
-                            "Посмотри выше, что исправлялось на каждом круге, и лог output/pyencase.log; "
-                            "перезапусти вручную: make (или python3 -m tools.pyencase ...)"
+                            "Посмотри выше, что исправлялось на каждом круге, и лог output/puskra.log; "
+                            "перезапусти вручную: make (или python3 -m tools.puskra ...)"
                         ],
                     )
                 )
@@ -278,11 +278,11 @@ def main(package: str, args: List[str]) -> int:
 
             rounds += 1
             shell.print(
-                f"Круг {rounds} из {MAX_ROUNDS}: pyencase заново, с самого начала",
+                f"Круг {rounds} из {MAX_ROUNDS}: puskra заново, с самого начала",
                 shell.palette.Cyan,
                 shell.fillers.caption,
             )
-            entry = [str(Path(__file__).with_name("__main__.py"))] if package == "_pyencase_source" else ["-m", package]
+            entry = [str(Path(__file__).with_name("__main__.py"))] if package == "_puskra_source" else ["-m", package]
             code = subprocess.run([sys.executable, *entry, *args]).returncode
 
         return code

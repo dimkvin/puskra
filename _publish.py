@@ -158,9 +158,9 @@ class Release:
         executable = _uv.find_uv(self.root)
         if not executable:
             if os.environ.get(_uv.PATH_ENV):
-                raise ValueError("Проверь PYENCASE_UV: указанный uv не запускается.")
+                raise ValueError("Проверь PUSKRA_UV: указанный uv не запускается.")
             if os.getenv("UV_OFFLINE", "").lower() in ("1", "true", "yes"):
-                raise ValueError("Автономный режим: укажи путь к uv в PYENCASE_UV.")
+                raise ValueError("Автономный режим: укажи путь к uv в PUSKRA_UV.")
             executable = _uv.install_uv(self.root)
         return str(Path(shutil.which(executable) or executable).absolute())
 
@@ -170,7 +170,7 @@ class Release:
         if not (self.root / "pyproject.toml").is_file():
             raise ValueError("Исчез pyproject.toml. Проверь каталог проекта.")
         uv = self.uv()
-        self.directory = Path(tempfile.mkdtemp(prefix="pyencase-dist-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="puskra-dist-"))
         self.command([uv, "build", "--managed-python", "--out-dir", self.directory, self.root])
         files = []
         for suffix, parse in (("*.whl", parse_wheel_filename), ("*.tar.gz", parse_sdist_filename)):
@@ -204,7 +204,7 @@ class Release:
         if not self.checked:
             raise ValueError("Нужна проверка Twine.")
         wheel = self.verified_paths()[0]
-        with tempfile.TemporaryDirectory(prefix="pyencase-test-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="puskra-test-") as tmp:
             venv = Path(tmp) / "venv"
             python = _env.venv_python(venv)
             uv = self.uv()

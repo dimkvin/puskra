@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from pyencase import _uv
-from pyencase._diag import HealFailed
+from puskra import _uv
+from puskra._diag import HealFailed
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="fake uv - shell-скрипт")
 
@@ -137,7 +137,7 @@ def test_install_puts_a_working_uv_into_the_user_cache(tmp_path, monkeypatch):
 
     path = _uv.install_uv()
 
-    assert Path(path) == tmp_path / "cache" / "pyencase" / "uv" / "0.0.1" / "uv"
+    assert Path(path) == tmp_path / "cache" / "puskra" / "uv" / "0.0.1" / "uv"
     assert _uv.uv_version(path) == "0.0.1"
 
 
@@ -212,7 +212,7 @@ def test_find_uv_uses_our_cache_when_nothing_is_on_path(tmp_path, monkeypatch):
     assert _uv.find_uv() is None
 
     for version in ("0.9.0", "0.10.2"):
-        folder = tmp_path / "cache" / "pyencase" / "uv" / version
+        folder = tmp_path / "cache" / "puskra" / "uv" / version
         folder.mkdir(parents=True)
         (folder / "uv").write_text(f'#!/bin/sh\necho "uv {version}"\n')
         (folder / "uv").chmod(0o755)

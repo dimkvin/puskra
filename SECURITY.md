@@ -1,8 +1,8 @@
-# Безопасность pyencase / Security policy
+# Безопасность puskra / Security policy
 
 ## Как сообщить об уязвимости
 
-[Отправить приватный отчёт на GitHub](https://github.com/dimkvin/pyencase/security/advisories/new) · Можно писать на русском или английском.
+[Отправить приватный отчёт на GitHub](https://github.com/dimkvin/puskra/security/advisories/new) · Можно писать на русском или английском.
 
 Исправления выпускаются для актуального кода в `main`. Для старых версий отдельные обновления не гарантированы.
 
@@ -12,7 +12,7 @@
 
 ## Reporting a vulnerability
 
-[Submit a private GitHub report](https://github.com/dimkvin/pyencase/security/advisories/new) in English or Russian.
+[Submit a private GitHub report](https://github.com/dimkvin/puskra/security/advisories/new) in English or Russian.
 
 Security fixes target the current `main` branch. Backports to older versions are not guaranteed.
 

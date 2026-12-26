@@ -6,8 +6,8 @@ from pathlib import Path
 
 if __name__ == "__main__":
     trace = Path(sys.argv[1])
-    if trace.name != "trace.txt" or not trace.parent.name.startswith("pyencase-"):
-        raise SystemExit("Invalid pyencase trace path")
+    if trace.name != "trace.txt" or not trace.parent.name.startswith("puskra-"):
+        raise SystemExit("Invalid puskra trace path")
     text = trace.read_text(encoding="utf-8")
     trace.unlink()
     (trace.parent / "trace.command").unlink(missing_ok=True)

@@ -1,4 +1,7 @@
 # Пример pyproject.toml для проекта, использующего tools/puskra (как git-сабмодуль).
+# Начни с docs/configuration.md: там можно выбрать только нужные секции.
+# ● обязательно для указанной задачи · ◆ по условию · ○ можно пропустить.
+# Подмодуль подходит для Git SHA-256. Для SHA-1 см. раздел 2 руководства.
 #
 # puskra не читает отдельный свой конфиг-файл - он берёт всё из [project]
 # (стандартные PEP 621 поля - то, что понимают pip/uv/любой build-backend) и из
@@ -9,42 +12,42 @@
 # proj_conf["icon"], а [project] name = "..." - как proj_conf["modname"].
 
 [project]
-name = "myproject"
+name = "myproject"  # ●
 # имя python-пакета (proj_conf["modname"]) - предполагается, что живёт в
 # <src_path>/<name>/ (см. ниже)
-version = "0.0.1"
+version = "0.0.1"  # ● статическая версия для сборки и публикации
 # версия сборки - puskra проставляет её в <src_path>/<name>/__init__.py.__version__
 # при каждой сборке (см. pack_from_nuitka/pack_from_pyinstaller*)
-description = "Одна строка о проекте"
-readme = "README.md"
-license = { file = "LICENSE.txt" }
-requires-python = ">=3.11"
+description = "Одна строка о проекте"  # ○
+readme = "README.md"  # ○
+license = { file = "LICENSE.txt" }  # ○
+requires-python = ">=3.11"  # ○ укажи совместимый диапазон
 
-authors = [
+authors = [  # ○
     { name = "Имя Фамилия (@telegram)", email = "mail@example.com" },
     # можно несколько - puskra сам соберёт из них текст для "об авторе"/QR
     # (см. _author_bio_from_project) и копирайт собранного файла - отдельного поля
     # под это в [tool.puskra] НЕТ и не нужно, дублировать имя/почту незачем
 ]
 
-dependencies = [
+dependencies = [  # ◆ если есть сторонние библиотеки
     # обычные зависимости проекта - puskra ставит их в .venv по uv.lock (поднять
     # версии - `python -m tools.puskra upgrade`). По ним же выбираются плагины
     # Nuitka - см. plugins в [tool.puskra.nuitka]
 ]
 
-[project.optional-dependencies]
+[project.optional-dependencies]  # ○
 dev = [
     "pytest",
     # необязательные группы зависимостей - upgrade ставит вообще все группы разом
 ]
 
-[project.scripts]
+[project.scripts]  # ○
 myproject = "myproject.__main__:main"
 # необязательно, но раз уж [build-system] ниже даёт полноценно устанавливаемый
 # пакет - удобно сразу получить консольную команду `myproject` после pip install
 
-[project.urls]
+[project.urls]  # ○
 # стандартные ключи, которые понимает PyPI - см.
 # https://packaging.python.org/en/latest/specifications/well-known-project-urls/
 Author = "https://t.me/yourname"
@@ -54,24 +57,21 @@ Homepage = "https://git.example.com/you/myproject"
 Repository = "https://git.example.com/you/myproject.git"
 Issues = "https://git.example.com/you/myproject/issues"
 
-[build-system]
-# нужен, только если хотите, чтобы `pip install .`/`pip install -e .` (а значит и
-# `uv sync` - см. [tool.uv.workspace] ниже) реально работал (поставить проект как
-# обычный python-пакет) - если это не нужно (например весь дистрибутив - это
-# Nuitka/PyInstaller экзешник, а не pip-пакет), можно эту секцию не добавлять
-# вовсе - тогда `uv sync`/upgrade в puskra ничего не смогут поставить (упадут с
-# понятной ошибкой)
+[build-system]  # ◆ для упаковки Python-проекта выбранным бэкендом
+# Здесь Hatchling упаковывает сам проект для установки как Python-пакет.
+# Для запуска скрипта достаточно зависимостей: можно убрать эту секцию
+# и настройки Hatch ниже. uv по-прежнему установит зависимости проекта.
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.hatch.build.targets.wheel]
+[tool.hatch.build.targets.wheel]  # ◆ для этого примера с Hatchling
 packages = ["src/myproject"]
 # если проект тоже зависит от отдельного git-сабмодуля с общим кодом (например
 # src/shared) - добавьте его сюда тоже: packages = ["src/myproject", "src/shared"]
 
-[tool.uv.workspace]
+[tool.uv.workspace]  # ◆ общее окружение с подмодулем
 members = ["tools/puskra"]
-# ОБЯЗАТЕЛЬНО (см. _env.sync_venv и upgrade в _venv.py): puskra - это
+# Для совместной установки проекта и подмодуля: Puskra — это
 # ОТДЕЛЬНЫЙ git-сабмодуль со своим pyproject.toml (свои зависимости - Nuitka/
 # PyInstaller/colorama/qrcode), но ставится editable в ТОТ ЖЕ venv, что и ваш
 # проект - без этой секции `uv sync`/`uv lock` видели бы только ОДИН из двух
@@ -79,42 +79,31 @@ members = ["tools/puskra"]
 # (несколько pyproject.toml, один общий venv/lock). Путь - там, где у вас реально
 # лежит сабмодуль (если не tools/puskra - поправьте путь)
 
-# ВАЖНО про порядок ниже: в TOML нельзя второй раз открыть [tool.puskra] после
-# того, как уже открывали его подтаблицу [tool.puskra.convert_ui] - поэтому все
-# ПРЯМЫЕ ключи [tool.puskra] идут одним блоком, а [tool.puskra.convert_ui] -
-# только в самом конце файла (или секции)
+# Каждую таблицу объявляй один раз. Сначала укажи общие ключи, затем подтаблицы.
 
 [tool.puskra]
-# run = "myproject"  # python -m myproject; по умолчанию берётся project.name
+# run = "myproject"  # ◆ если автопоиск не нашёл модуль
 # run = "scripts/main.py"  # вместо модуля можно указать скрипт от корня проекта
-# ---- обязательные для большинства команд ----
-#
-# ПРОЕКТ С ОДНОЙ ЦЕЛЬЮ СБОРКИ (обычный случай) - homename/src_path/icon прямо
-# здесь, как ниже. Нужно НЕСКОЛЬКО целей (несколько exe из одного репозитория,
-# например основное приложение + маленький служебный инструмент) - см.
-# "[[tool.puskra.targets]]" в конце файла: тогда ЭТИ ТРИ ключа переезжают
-# внутрь массива targets (по одному элементу на цель, все равноправны), а
-# здесь, на этом же месте, остаётся только то, что общее для ВСЕХ целей разом
-# (author_bio/version - те и так всегда из [project], output_dir/deploy_dir -
-# опционально ниже). Не смешивайте два стиля - или все identity-ключи (homename/
-# src_path/icon) здесь, или все в targets, не часть тут и часть там
+# Для сборки укажи homename, src_path и icon. Для простого run они необязательны.
+# Если собираешь несколько программ, оставь здесь общие настройки и переопредели
+# отличающиеся в [[tool.puskra.targets]] в конце файла.
 
-homename = "MyProject"
+homename = "MyProject"  # ● build
 # имя продукта на диске - НЕ то же самое что [project].name (имя python-пакета):
 # например homename="MyProject", name="myproject". Из него - имя выходного файла
 # сборки (MyProject_0.0.1.exe), папка установки и AppId установщика Windows (от них
 # зависит обновление уже установленных версий - менять осторожно)
 
-src_path = "src"
+src_path = "src"  # ● build
 # папка с исходниками проекта - так же это папка с файлами регистрации плагинов
 # QtDesigner'а (пример: https://doc.qt.io/qtforpython-6/examples/example_designer_taskmenuextension.html
 # ФАЙЛЫ РЕГИСТРАЦИИ ДОЛЖНЫ БЫТЬ НАЗВАНЫ "register*.py", иначе дизайнер их не видит)
 
-icon = "design/resources/icon.ico"
+icon = "design/resources/icon.ico"  # ● build
 # иконка программы - для Nuitka/PyInstaller (--windows-icon-from-ico/--linux-icon)
 # и для команды installer (иконка .deb-пакета/Inno Setup инсталлятора)
 
-# display_name = "Мой Проект"
+# display_name = "Мой Проект"  # ○
 # НЕОБЯЗАТЕЛЬНО - ВИДИМОЕ пользователю имя: ярлык на рабочем столе и в Пуске (Windows),
 # пункт меню приложений (Linux, Name= в .desktop), заголовок мастера установки и запись в
 # "Программы и компоненты". Не задан - homename. Папка установки, имя exe/пакета и AppId
@@ -127,11 +116,11 @@ icon = "design/resources/icon.ico"
 # Как и icon - обычный ключ [tool.puskra], любая цель ([[tool.puskra.targets]])
 # переопределяет своим; при нескольких целях удобнее задавать у каждой своё
 
-# output_dir = "output"
+# output_dir = "output"  # ○
 # НЕОБЯЗАТЕЛЬНО - куда класть всё, что puskra собирает (Nuitka --output-dir,
 # итоговый .dist, .deb/Inno Setup инсталлятор). По умолчанию "output"
 
-# deploy_dir = "//server/share/releases"
+# deploy_dir = "//server/share/releases"  # ○
 # НЕОБЯЗАТЕЛЬНО - куда СКОПИРОВАТЬ готовый .deb/Inno Setup инсталлятор после
 # install_package() (например сетевая шара с готовыми сборками). Копирование
 # происходит, только если папка СУЩЕСТВУЕТ прямо сейчас (недоступная сеть не
@@ -140,15 +129,11 @@ icon = "design/resources/icon.ico"
 # терминала (CI, скрипт) подтверждения ждать не у кого, копирование тоже
 # пропускается, без зависания на input()
 
-# ВАЖНО про порядок ниже: в TOML нельзя второй раз открыть [tool.puskra] после
-# того, как уже открывали любую его подтаблицу - поэтому все ПРЯМЫЕ ключи
-# [tool.puskra] (icon/homename/src_path/output_dir/deploy_dir выше) идут одним
-# блоком СНАЧАЛА, а подтаблицы (convert_ui/nuitka/installer) - уже после, в любом
-# порядке между собой
+# После заголовка подтаблицы ключи относятся к ней до следующего заголовка.
 
 # ---- нужна только Nuitka-сборке (make/make_nuitka_debug) ----
 
-[tool.puskra.nuitka]
+[tool.puskra.nuitka]  # ○ все параметры этой секции необязательны
 # python_flags = ["-m"]
 # Флаги Python для Nuitka (--python-flag=...). По умолчанию ["-m"]: puskra
 # передаёт Nuitka каталог пакета, поэтому __main__.py должен запускаться как
@@ -201,18 +186,18 @@ qt_translations = [
 # EXE и DLL из исходного каталога включаются в EXE через Nuitka Package Configuration.
 # Второе имя - папка, в которую они будут помещены в onefile runtime.
 
-# ---- нужна только команде convert_ui ----
+# ---- генерация Qt при run, сборке из исходников и convert_ui ----
 
-[tool.puskra.convert_ui]
+[tool.puskra.convert_ui]  # ◆ только для генерации форм и ресурсов PySide6
 # словарь {ui_dir: dest_ui_dir} - конвертация Qt Designer .ui в .py (pyside6-uic).
 # инструмент берёт из папки <ui_dir>/*.ui (не рекурсивно) и кладёт в <dest_ui_dir>/,
-# там же ищет *.qrc и конвертирует. можно указать и конкретный файл вместо папки
+# там же берёт первый найденный *.qrc. Для нескольких .qrc используй разные папки.
 "design" = "src/myproject/ui_src"
 "design/panels" = "src/myproject/panels/ui_src"
 
 # ---- нужна только команде installer (.deb на linux / Inno Setup .exe на windows) ----
 
-[tool.puskra.installer]
+[tool.puskra.installer]  # ● make и installer; все параметры внутри — ○
 # Windows / Inno Setup: картинка слева на странице приветствия (BMP, 164:314).
 # wizard_image = "resources/wizard.bmp"
 vendor_data_dirs = [
@@ -289,8 +274,7 @@ depends = [
 
 # ---- НЕОБЯЗАТЕЛЬНО: НЕСКОЛЬКО целей сборки (несколько exe из одного репозитория) ----
 #
-# Если целей больше одной - ЗАБУДЬТЕ про homename/src_path/icon наверху этого
-# файла (см. её же комментарий) и опишите КАЖДУЮ цель РАВНОПРАВНЫМ элементом
+# Если целей больше одной, опишите каждую отдельным элементом
 # массива [[tool.puskra.targets]], в т.ч. и то, что раньше было бы "основным
 # проектом" - никакой из целей не отдаётся особый статус. Номер цели ("1"/"2"/
 # "3"/...) - просто порядок объявления в этом массиве, с единицы. Каждый
@@ -301,7 +285,7 @@ depends = [
 # блоке, см. переопределение ниже) - и может переопределить ЛЮБОЙ из них своим
 # значением (resolve_targets() в _core.py просто мержит {**shared, **target}).
 #
-# [[tool.puskra.targets]]
+# [[tool.puskra.targets]]  # ◆ для нескольких целей
 # homename = "MyProject"
 # src_path = "src"
 # # icon - не задан, наследует общий из [tool.puskra] выше, если он там есть

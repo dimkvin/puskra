@@ -1,3 +1,4 @@
 include README.en.md CHANGELOG.md SECURITY.md example_pyproject.toml
 include docs/puskra.svg docs/coffee.svg docs/dk.svg
+include docs/configuration.md docs/configuration.en.md
 include tests/conftest.py

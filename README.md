@@ -5,6 +5,7 @@
   <em>From the first spark to a shipped application.</em><br><br>
   Создавай, запускай, собирай и распространяй Python-приложения.<br>
   <a href="https://github.com/dimkvin/puskra/blob/main/README.en.md"><strong>English guide</strong></a> ·
+  <a href="https://github.com/dimkvin/puskra/blob/main/docs/configuration.md"><strong>Как встроить Puskra в проект</strong></a> ·
   <a href="https://github.com/dimkvin/puskra/blob/main/example_pyproject.toml">Пример конфигурации / Example</a> ·
   <a href="https://github.com/dimkvin/puskra/blob/main/CHANGELOG.md">Что нового / Changelog</a> ·
   <a href="https://github.com/dimkvin/puskra/issues">Обратная связь / Issues</a>
@@ -13,10 +14,15 @@
   <a href="https://web.tribute.tg/d/X1v"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/coffee.svg" width="196" alt="Угостить Дмитрия кофе · Поддержать через Tribute"></a>
 </p>
 
-Клонировал проект, а в нём нет окружения, зависимостей и сгенерированных форм Qt? Из каталога с `pyproject.toml` выполни:
+**Добавляешь Puskra в свой проект?** Открой [руководство по настройке](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md): от `main.py` до сборки из `src/`. [English](https://github.com/dimkvin/puskra/blob/main/docs/configuration.en.md)
+
+[● Обязательно](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#required) · [◆ По условию](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#conditional) · [○ Необязательно](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#optional)
+
+**Проект уже настроен?** Из каталога с `pyproject.toml` выполни одну из команд:
 
 ```bash
-puskra run
+puskra run                   # если команда установлена
+python3 -m tools.puskra run  # если в проекте есть подмодуль tools/puskra
 ```
 
 Puskra проверит Git-подмодули, найдёт или скачает `uv`, подготовит `.venv`, обновит настроенные `.ui` и `.qrc` и запустит приложение. Для сборки есть Nuitka и PyInstaller, для распространения — `.deb`, Inno Setup и `.dmg`. Один из проектов, который использует Puskra, — [DiskStream](https://github.com/dimkvin/DiskStream).
@@ -27,15 +33,15 @@ Puskra проверит Git-подмодули, найдёт или скачае
 
 **Puskra** (Пу́скра) — «пуск» и «искра». Перед первым выпуском на PyPI мы сменили название, чтобы избежать путаницы с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов.
 
-**Отдельная команда** (Git и [uv](https://docs.astral.sh/uv/getting-started/installation/)). uv установит puskra в отдельное окружение со своим Python, не меняя системные пакеты:
+**Отдельная команда.** [uv](https://docs.astral.sh/uv/getting-started/installation/) установит Puskra из архива GitHub в отдельное окружение со своим Python:
 
 ```bash
-uv tool install --managed-python --python 3.13 git+https://github.com/dimkvin/puskra.git
+uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
 ```
 
 Если команда не видна в PATH, выполни `uv tool update-shell` и открой новый терминал. Для панели сразу выбери вариант с `[tui]` ниже.
 
-**Подмодуль проекта** (системный Python от 3.8 для загрузчика):
+**Для команды разработчиков.** Проверь `git rev-parse --show-object-format` в корне проекта. При `sha1` подключи [Puskra через uv](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#uv-team). При `sha256` можно добавить подмодуль (Python от 3.8 для загрузчика):
 
 ```bash
 git submodule add https://github.com/dimkvin/puskra.git tools/puskra
@@ -74,7 +80,7 @@ python3 -m tools.puskra run
 Установи дополнительные зависимости интерфейса в окружение инструментов с Python 3.11+:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra[tui] @ git+https://github.com/dimkvin/puskra.git"
+uv tool install --managed-python --python 3.13 "puskra[tui] @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
 ```
 
 Для разработки самого puskra из его каталога: `uv run --managed-python --isolated --extra tui puskra publish`.

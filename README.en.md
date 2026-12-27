@@ -4,6 +4,7 @@
   <strong>From the first spark to a shipped application.</strong><br>
   Create, run, build and distribute Python applications.<br>
   <a href="README.md">Русская версия</a> ·
+  <a href="docs/configuration.en.md"><strong>Integrate Puskra</strong></a> ·
   <a href="example_pyproject.toml">Configuration example</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/dimkvin/puskra/issues">Issues</a>
@@ -11,6 +12,10 @@
 <p align="center">
   <a href="https://web.tribute.tg/d/X1v"><img src="docs/coffee.svg" width="196" alt="Buy Dmitry a coffee via Tribute"></a>
 </p>
+
+**Adding Puskra to an existing project?** Start with the [configuration guide](docs/configuration.en.md): a minimal `pyproject.toml`, Git submodule setup, a `src/` package build and a settings reference.
+
+[● Required](docs/configuration.en.md#required) · [◆ Conditional](docs/configuration.en.md#conditional) · [○ Optional](docs/configuration.en.md#optional)
 
 Puskra prepares Python environments, runs applications from source and builds native packages for Linux, Windows and macOS. It supports Qt resource generation, Nuitka, PyInstaller and multiple build targets. [DiskStream](https://github.com/dimkvin/DiskStream) is an example of a project using it.
 
@@ -22,10 +27,10 @@ Run commands from the **application project directory**, next to its `pyproject.
 
 ### Standalone command
 
-With Git and [uv](https://docs.astral.sh/uv/getting-started/installation/), install the tool with its own Python and isolated dependencies:
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the GitHub archive with its own Python and isolated dependencies:
 
 ```bash
-uv tool install --managed-python --python 3.13 git+https://github.com/dimkvin/puskra.git
+uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
 puskra run
 ```
 
@@ -33,7 +38,7 @@ If needed, run `uv tool update-shell` and reopen the terminal. For the dashboard
 
 ### Git submodule
 
-To pin puskra to a project, add it once and commit the submodule reference:
+Check `git rev-parse --show-object-format` in the project root. For `sha1`, [add Puskra through uv](docs/configuration.en.md#uv-team). For `sha256`, you can add a submodule and commit its reference:
 
 ```bash
 git submodule add https://github.com/dimkvin/puskra.git tools/puskra
@@ -67,7 +72,7 @@ Optional email profiles are sections of `~/.config/puskra/emails.toml`, e.g. `[p
 Install the optional dependencies into your Python 3.11+ tools environment:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra[tui] @ git+https://github.com/dimkvin/puskra.git"
+uv tool install --managed-python --python 3.13 "puskra[tui] @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
 puskra tui
 puskra publish
 ```

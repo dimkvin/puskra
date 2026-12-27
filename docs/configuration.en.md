@@ -1,0 +1,278 @@
+# Integrate Puskra into your project
+
+[Русский](configuration.md) · [README](../README.en.md) · [Full TOML example](../example_pyproject.toml) · [DiskStream configuration](https://github.com/dimkvin/DiskStream/blob/main/pyproject.toml)
+
+**[Required only](#required) · [Conditional](#conditional) · [Optional settings](#optional)**
+
+● Required for the task shown · ◆ Needed under the stated condition · ○ Safe to omit.
+
+Start with your task. Section 1 is enough for a single script.
+
+| I want to… | Start here |
+|---|---|
+| Run an existing `main.py` | [1. Minimal project](#script) |
+| Give teammates one launch command after cloning | [2. Git submodule and uv](#team) |
+| Build an application from `src/` | [3. Package and build](#build) |
+| Look up a key, configure Qt or an installer | [4. Settings reference](#settings) |
+| Ship several applications from one repository | [5. Targets](#targets) |
+
+Run commands next to your application's `pyproject.toml`. Relative paths start there. On Windows, use `py -3` in place of `python3`. Only run trusted projects: dependency installation and builds can execute code.
+
+<a id="script"></a>
+## 1. I have a `main.py`
+
+Install the standalone command from the GitHub archive with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+```bash
+uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+```
+
+Starting from scratch? Run `puskra init hello`, then `cd hello` and `puskra run`. `init` creates a new directory. **Skip `init` for an existing project.**
+
+Place `pyproject.toml` beside `main.py`. If you already have one, keep your settings and add only missing keys. Declare each table, such as `[project]`, once.
+
+**● Minimum for `main.py`** — Puskra can discover the script automatically:
+
+```toml
+[project]
+name = "hello"
+version = "0.1.0"
+```
+
+<details>
+<summary>○ Show Python version, dependencies and entry point settings</summary>
+
+Use this in place of the shorter example above:
+
+```toml
+[project]
+name = "hello"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.puskra]
+run = "main.py"
+```
+
+`package = false` works for a script: uv installs its dependencies and Puskra runs the source. If your application is already an installable package, keep its `[build-system]` and skip this `[tool.uv]` block.
+
+</details>
+
+```bash
+puskra run
+```
+
+The first run creates `.venv/` and `uv.lock`, then prints your application's output. For `scripts/start.py`, change `run` to that path. Pass application arguments after `--`, for example `puskra run -- --help`.
+
+<a id="team"></a>
+## 2. Pin Puskra for your team
+
+Choose **one** method. In a Git repository, run `git rev-parse --show-object-format`. A submodule and its parent must use the same object format. Puskra uses `sha256`.
+
+<a id="uv-team"></a>
+### A. Development dependency with uv (any project, including `sha1`)
+
+Specify a compatible Python range in `[project]`, e.g. `requires-python = ">=3.11"`. Add Puskra with dashboard support from a specific commit archive:
+
+```bash
+uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/ef8300210d12439df2453a7e1fc67ef467021e925d3c64eb17c62977d3ed5347.zip"
+uv run puskra run
+```
+
+Commit `pyproject.toml` and `uv.lock`. After cloning, run just the second command. To update, change the commit ID in the URL. In later sections **skip `[tool.uv.workspace]`** for Puskra and replace `python3 -m tools.puskra` with `uv run puskra`. Existing Git history stays intact.
+
+### B. Git submodule (`sha256` only)
+
+A submodule records a specific Puskra commit in your repository. Teammates need Git and Python 3.8+ for the launcher. Puskra needs Python 3.11+ in the project environment. The standalone installation in section 1 is optional here.
+
+**Once in your Git repository:**
+
+```bash
+git submodule add https://github.com/dimkvin/puskra.git tools/puskra
+```
+
+**◆ To share the application environment with the submodule**, add this to your application's `pyproject.toml`:
+
+```toml
+[tool.uv.workspace]
+members = ["tools/puskra"]
+```
+
+If `members` exists, append the path and keep existing entries. This gives your application and build tools a shared `.venv` and `uv.lock`. Include `.venv/` and `output/` in `.gitignore`.
+
+```bash
+python3 -m tools.puskra upgrade --sync-only
+python3 -m tools.puskra run
+git add .gitmodules tools/puskra pyproject.toml uv.lock
+```
+
+Review `git diff --cached` and commit the changes along with any `.gitignore` edits. `--sync-only` uses locked versions and updates the lockfile as needed. Plain `upgrade` also requests newer versions. Sync includes all workspace packages and extras; declare dependencies in TOML so manual additions to `.venv` are not lost.
+
+**After cloning**, teammates run:
+
+```bash
+git submodule update --init --recursive
+python3 -m tools.puskra run
+```
+
+With `git clone --recurse-submodules`, only the second command is needed. You can now substitute `python3 -m tools.puskra …` for `puskra …` in examples.
+
+<a id="build"></a>
+## 3. My package lives under `src/`
+
+Assume `src/hello_app/__init__.py`, `src/hello_app/__main__.py` and `resources/hello.ico` exist. For a quick check, put `print("Hello!")` in `__main__.py`. Add `__version__ = "0.1.0"` to `__init__.py`; builds update that line from `[project]`.
+
+This is a **separate example** using the submodule from section 2. Keep any existing Python packaging backend. You can copy the comments with the code.
+
+```toml
+[project]
+name = "hello-app"         # ● distribution name
+version = "0.1.0"          # ● version
+requires-python = ">=3.11" # ○ Python version constraint
+
+[tool.uv.workspace]
+members = ["tools/puskra"] # ◆ shared environment with submodule
+
+[tool.puskra]
+modname = "hello_app"      # ◆ differs from project.name
+src_path = "src"           # ● for build
+run = "hello_app"          # ○ auto-discovery also works here
+homename = "HelloApp"      # ● for build
+icon = "resources/hello.ico" # ● for build
+
+[tool.puskra.nuitka]       # ○ entire block is optional
+windows_console_mode = "attach"
+lto = "no"
+```
+
+`hello-app` is the distribution name, `hello_app` is the importable package directory and `HelloApp` is the product name. `run` launches `python -m hello_app`. Native builds need the package directory with `__main__.py`; `run = "main.py"` alone only selects a script to run.
+
+```bash
+python3 -m tools.puskra run
+python3 -m tools.puskra doctor
+python3 -m tools.puskra build
+```
+
+`doctor` checks tools on the target OS. Nuitka needs a C compiler. Look in `output/` for the result. Add the `installer` section below and use `make` to build and package, or `installer` to package an existing build. To publish a wheel and sdist, use `publish` and configure a Python backend in `[build-system]` as in the [full example](../example_pyproject.toml).
+
+<a id="settings"></a>
+## 4. Settings reference
+
+<a id="required"></a>
+### ● Required only
+
+| Task | What to set |
+|---|---|
+| `run` for a simple `main.py` | `[project]`: `name`, `version` for a standard uv project with a static version. No `[tool.puskra]` needed. |
+| `build` for a package | Add `src_path`, `homename`, `icon` in `[tool.puskra]`. The package and icon must exist. |
+| `make` or `installer` | Add `[tool.puskra.installer]` to the build configuration. An empty table works. |
+| `publish` | Static `name` and `version` in `[project]`; the project must build a wheel and sdist. Native build fields are unnecessary. |
+
+[◆ Check conditions](#conditional) · [○ Show optional settings](#optional)
+
+<a id="conditional"></a>
+### ◆ Conditional
+
+| Condition | Add |
+|---|---|
+| Package directory differs from `project.name` for a build | `[tool.puskra]` → `modname`. |
+| Auto-discovery misses your entry point | `[tool.puskra]` → `run`. |
+| Application uses third-party libraries | `[project]` → `dependencies`. Form generation needs `PySide6`. |
+| Submodule tools should share the application environment | `[tool.uv.workspace]` → `members` including `tools/puskra`. |
+| Generate form code or build several programs | `[tool.puskra.convert_ui]` with path pairs or one `[[tool.puskra.targets]]` per program. |
+
+<a id="optional"></a>
+### ○ Optional settings and defaults
+
+[● Back to required](#required) · [◆ Check conditions](#conditional)
+
+<details>
+<summary>Show / hide the full reference (including ● and ◆)</summary>
+
+#### `[project]` — Python project metadata
+
+| Key | How to choose |
+|---|---|
+| ● `name`, `version` | Distribution name and version. The publishing wizard reads both directly from TOML. |
+| ○ `requires-python` | Supported Python versions, e.g. `">=3.11"`. |
+| ◆ `dependencies` | Runtime packages, e.g. `["PySide6"]`. Extras go in `[project.optional-dependencies]`. |
+| ○ `description`, `readme`, `license` | Summary, README and license for publication. Check that referenced files exist. |
+| ○ `authors`, `[project.urls].Author` | Author details and QR code URL. Use public contacts only. |
+| ○ `[project.scripts]` | Installed commands, e.g. `hello = "hello_app.cli:main"`. Select a module or file separately for `run`. |
+
+#### `[tool.puskra]` — running and building
+
+| Key | Purpose and default |
+|---|---|
+| ◆ `run` | Module (`"hello_app"`) or file (`"scripts/start.py"`). Defaults to looking for `modname` in `src_path` and the root, then `main.py` in the root and `src_path`. |
+| ◆ `modname` | Python package name. Defaults to `project.name`. Set explicitly for builds if the directory name differs, e.g. `_` replaces `-`. |
+| ● `src_path` | Directory **containing** the package. `run` defaults to `"src"`; set explicitly for builds (`"."` for a top-level package). |
+| ● `homename` | Technical product name for builds. Affects installation path and generated Windows AppId. Keep stable between releases. |
+| ○ `display_name` | Menu and shortcut label. Defaults to `homename`. Builds update an existing `__display_name__` line in `__init__.py`. |
+| ● `icon` | Path to an existing icon for the build and installer. |
+| ○ `output_dir` | Build output directory, default `"output"`. |
+| ○ `deploy_dir` | Existing directory for an extra copy of the result. Copying requires confirmation by default. |
+
+#### ◆ `[tool.puskra.convert_ui]` — PySide6 forms only
+
+```toml
+[tool.puskra.convert_ui]
+"design" = "src/hello_app/ui"
+```
+
+Map each source directory to its generated code directory. `design/Main.ui` becomes `src/hello_app/ui/ui_main.py`. Puskra processes all `.ui` files and the first `.qrc` in each directory. Add subdirectories separately. Generation runs on `run`, builds from source and `convert_ui`. Include `PySide6` in dependencies.
+
+#### ○ `[tool.puskra.nuitka]` — compilation
+
+| Key | When to change |
+|---|---|
+| ○ `python_flags` | Defaults to `["-m"]` for packages with relative imports. `[]` disables package mode. |
+| ○ `plugins` | Inferred from dependencies. `["pyside6"]` sets an explicit list; `[]` disables automatic selection. |
+| ○ `lto` | Link-time optimization: `"yes"` by default, `"no"` for quick trials, `"auto"` to let Nuitka decide. |
+| ○ `windows_console_mode` | Defaults to `"disable"`. `"attach"` shows output in an existing Windows console. |
+| ○ `nofollow_import_to` | Modules to exclude. Test all features that rely on these imports. |
+| ○ `qt_translations` | Qt translation names without `.qm`, e.g. `["qtbase_ru"]`. Your application installs `QTranslator`. |
+| ○ `onefile_binary_dirs` | Windows onefile: `{ "vendor_tools" = "Tools" }` extracts EXEs and DLLs from `vendor_tools` into `Tools` at runtime. |
+| ○ `product_name`, `company_name`, `copyright` | Binary metadata. Defaults use the display name, `installer.vendor_org`, and authors with the build year where available. |
+
+#### ● `[tool.puskra.installer]` — for `installer` and `make`; all keys inside are ○
+
+```toml
+[tool.puskra.installer]
+vendor_org = "Example"
+language = "russian"
+```
+
+| Key | Effect |
+|---|---|
+| ○ `vendor_org`, `language` | Publisher in install paths (default `homename`) and Inno Setup / DMG note language (default `"russian"`). |
+| ○ `vendor_data_dirs`, `vendor_exclude` | Data directories beside the program and exclusion patterns, e.g. `["assets"]` and `["*.psd"]`. |
+| ○ `depends` | System packages required by a `.deb`, e.g. `["openssh-client"]`. Python libraries go in `project.dependencies`. |
+| ○ `wizard_image`, `app_id_guid` | Windows wizard BMP and persistent application ID. The GUID defaults to one derived from `homename`; keep an existing GUID for upgrades. |
+| ○ `file_associations` | E.g. `[{ extension = ".hello", name = "Hello document" }]`. Reserve `default = true` for your own format. Handle the file path as the first argument. |
+| ○ `user_data` | `organization` and `application` for settings cleanup. Omit to leave home directories untouched. **On Linux, `apt purge` removes the specified data for all affected users without prompting.** |
+
+</details>
+
+<a id="targets"></a>
+## 5. Multiple programs in one repository
+
+If `src/hello_admin` sits alongside `src/hello_app`, append this to the section 3 example:
+
+```toml
+[[tool.puskra.targets]]
+homename = "HelloApp"
+
+[[tool.puskra.targets]]
+homename = "HelloAdmin"
+modname = "hello_admin"
+run = "hello_admin"
+```
+
+`python3 -m tools.puskra run --target 2` launches the second program. `build 2` builds it; `build all` builds both. The first target is the default. Targets inherit shared keys; a nested table such as `[tool.puskra.targets.nuitka]` **replaces the entire shared table** of the same name.
+
+If startup fails, check your current directory, the path to `__main__.py` and the presence of `tools/puskra/pyproject.toml` for a submodule. See `output/puskra.log` for details. Review personal data and paths before sharing logs.

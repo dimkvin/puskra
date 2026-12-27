@@ -21,10 +21,10 @@ Run commands next to your application's `pyproject.toml`. Relative paths start t
 <a id="script"></a>
 ## 1. I have a `main.py`
 
-Install the standalone command from the GitHub archive with [uv](https://docs.astral.sh/uv/getting-started/installation/):
+Install [Puskra from PyPI](https://pypi.org/project/puskra/) with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 ```
 
 Starting from scratch? Run `puskra init hello`, then `cd hello` and `puskra run`. `init` creates a new directory. **Skip `init` for an existing project.**
@@ -76,14 +76,14 @@ Choose **one** method. In a Git repository, run `git rev-parse --show-object-for
 <a id="uv-team"></a>
 ### A. Development dependency with uv (any project, including `sha1`)
 
-Specify a compatible Python range in `[project]`, e.g. `requires-python = ">=3.11"`. Add Puskra with dashboard support from a specific commit archive:
+Specify a compatible Python range in `[project]`, e.g. `requires-python = ">=3.11"`. Add Puskra with dashboard support from PyPI as a development dependency:
 
 ```bash
-uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/6fb4a182c8f5e11730e9959eccd331e230df0423d3368c6121618daf6440efb5.zip"
+uv add --dev "puskra[tui]"
 uv run puskra run
 ```
 
-Commit `pyproject.toml` and `uv.lock`. After cloning, run just the second command. To update, change the commit ID in the URL. In later sections **skip `[tool.uv.workspace]`** for Puskra and replace `python3 -m tools.puskra` with `uv run puskra`. Existing Git history stays intact.
+Commit `pyproject.toml` and `uv.lock`, which pins the exact version. After cloning, run just the second command. To update, run `uv sync --upgrade-package puskra`. In later sections **skip `[tool.uv.workspace]`** for Puskra and replace `python3 -m tools.puskra` with `uv run puskra`.
 
 ### B. Git submodule (`sha256` only)
 

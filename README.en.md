@@ -1,6 +1,11 @@
 <p align="center"><img src="docs/puskra.svg" width="112" alt="Puskra"></p>
 <h1 align="center">✦ Puskra</h1>
 <p align="center">
+  <a href="https://pypi.org/project/puskra/"><img src="https://img.shields.io/pypi/v/puskra.svg?color=738aff&amp;label=PyPI" alt="Puskra version on PyPI"></a>
+  <a href="https://github.com/dimkvin/puskra/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpypi.org%2Fpypi%2Fpuskra%2Fjson&amp;query=%24.info.requires_python&amp;label=Python&amp;color=71e6d4" alt="Python 3.11 or later"></a>
+  <a href="https://github.com/dimkvin/puskra/blob/main/LICENSE"><img src="https://img.shields.io/pypi/l/puskra.svg?color=ffba52&amp;label=license" alt="MIT license"></a>
+</p>
+<p align="center">
   <strong>From the first spark to a shipped application.</strong><br>
   Create, run, build and distribute Python applications.<br>
   <a href="README.md">Русская версия</a> ·
@@ -27,14 +32,15 @@ Run commands from the **application project directory**, next to its `pyproject.
 
 ### Standalone command
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install the GitHub archive with its own Python and isolated dependencies:
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to install [Puskra from PyPI](https://pypi.org/project/puskra/) with the dashboard and publishing wizard in an isolated environment:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
-puskra run
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 ```
 
-If needed, run `uv tool update-shell` and reopen the terminal. For the dashboard, choose the `[tui]` installation below.
+**CLI only:** use `uv tool install --managed-python --python 3.13 puskra` instead.
+
+If needed, run `uv tool update-shell` and reopen the terminal. Run `puskra run` in your project directory.
 
 ### Git submodule
 
@@ -69,10 +75,10 @@ Optional email profiles are sections of `~/.config/puskra/emails.toml`, e.g. `[p
 
 ## Terminal dashboard and publishing
 
-Install the optional dependencies into your Python 3.11+ tools environment:
+Skip the install command if you already chose `puskra[tui]`. To add the dashboard to a basic uv installation:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra[tui] @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 puskra tui
 puskra publish
 ```

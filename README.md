@@ -1,6 +1,11 @@
 <p align="center"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/puskra.svg" width="112" alt="Puskra"></p>
 <h1 align="center">✦ Puskra</h1>
 <p align="center">
+  <a href="https://pypi.org/project/puskra/"><img src="https://img.shields.io/pypi/v/puskra.svg?color=738aff&amp;label=PyPI" alt="Версия Puskra на PyPI"></a>
+  <a href="https://github.com/dimkvin/puskra/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpypi.org%2Fpypi%2Fpuskra%2Fjson&amp;query=%24.info.requires_python&amp;label=Python&amp;color=71e6d4" alt="Python 3.11 и новее"></a>
+  <a href="https://github.com/dimkvin/puskra/blob/main/LICENSE"><img src="https://img.shields.io/pypi/l/puskra.svg?color=ffba52&amp;label=license" alt="Лицензия MIT"></a>
+</p>
+<p align="center">
   <strong>От первой искры до готового приложения.</strong><br>
   <em>From the first spark to a shipped application.</em><br><br>
   Создавай, запускай, собирай и распространяй Python-приложения.<br>
@@ -33,13 +38,15 @@ Puskra проверит Git-подмодули, найдёт или скачае
 
 **Puskra** (Пу́скра) — «пуск» и «искра». Перед первым выпуском на PyPI мы сменили название, чтобы избежать путаницы с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов.
 
-**Отдельная команда.** [uv](https://docs.astral.sh/uv/getting-started/installation/) установит Puskra из архива GitHub в отдельное окружение со своим Python:
+**С панелью и мастером публикации.** [uv](https://docs.astral.sh/uv/getting-started/installation/) установит [Puskra с PyPI](https://pypi.org/project/puskra/) в отдельное окружение со своим Python:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 ```
 
-Если команда не видна в PATH, выполни `uv tool update-shell` и открой новый терминал. Для панели сразу выбери вариант с `[tui]` ниже.
+**Только командная строка:** вместо предыдущей команды выполни `uv tool install --managed-python --python 3.13 puskra`.
+
+Если команда не видна в PATH, выполни `uv tool update-shell` и открой новый терминал.
 
 **Для команды разработчиков.** Проверь `git rev-parse --show-object-format` в корне проекта. При `sha1` подключи [Puskra через uv](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#uv-team). При `sha256` можно добавить подмодуль (Python от 3.8 для загрузчика):
 
@@ -77,10 +84,10 @@ python3 -m tools.puskra run
 
 ## Терминальная панель и публикация / Terminal and publishing
 
-Установи дополнительные зависимости интерфейса в окружение инструментов с Python 3.11+:
+Если уже установил `puskra[tui]`, переходи к запуску. Чтобы добавить панель к базовой установке через uv, выполни:
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra[tui] @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 ```
 
 Для разработки самого puskra из его каталога: `uv run --managed-python --isolated --extra tui puskra publish`.

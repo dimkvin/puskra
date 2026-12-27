@@ -21,10 +21,10 @@
 <a id="script"></a>
 ## 1. У меня есть `main.py`
 
-Установи отдельную команду через [uv](https://docs.astral.sh/uv/getting-started/installation/) из архива GitHub:
+Установи [Puskra с PyPI](https://pypi.org/project/puskra/) через [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
-uv tool install --managed-python --python 3.13 "puskra @ https://github.com/dimkvin/puskra/archive/refs/heads/main.zip"
+uv tool install --managed-python --python 3.13 "puskra[tui]"
 ```
 
 Если начинаешь с нуля, выполни `puskra init hello`, затем `cd hello` и `puskra run`. Команда `init` создаёт новую папку. **В существующем проекте пропусти `init`.**
@@ -76,14 +76,14 @@ puskra run
 <a id="uv-team"></a>
 ### А. Зависимость для разработки через uv (любой проект, включая `sha1`)
 
-Убедись, что в `[project]` указана совместимая версия Python, например `requires-python = ">=3.11"`. Добавь Puskra из архива конкретного коммита с поддержкой панели:
+Убедись, что в `[project]` указана совместимая версия Python, например `requires-python = ">=3.11"`. Добавь Puskra с панелью из PyPI в зависимости для разработки:
 
 ```bash
-uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/6fb4a182c8f5e11730e9959eccd331e230df0423d3368c6121618daf6440efb5.zip"
+uv add --dev "puskra[tui]"
 uv run puskra run
 ```
 
-Закоммить `pyproject.toml` и `uv.lock`. После клонирования достаточно второй команды. Для обновления замени идентификатор коммита в URL. В следующих разделах **пропусти `[tool.uv.workspace]`** для Puskra и замени `python3 -m tools.puskra` на `uv run puskra`. История Git остаётся прежней.
+Закоммить `pyproject.toml` и `uv.lock`: в нём закреплена точная версия. После клонирования достаточно второй команды. Для обновления выполни `uv sync --upgrade-package puskra`. В следующих разделах **пропусти `[tool.uv.workspace]`** для Puskra и замени `python3 -m tools.puskra` на `uv run puskra`.
 
 ### Б. Подмодуль Git (только `sha256`)
 

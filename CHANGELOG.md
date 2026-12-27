@@ -1,6 +1,8 @@
 # История изменений / Changelog
 
-## 0.3.0 — готовится к выпуску / Unreleased
+## [0.3.0](https://github.com/dimkvin/puskra/releases/tag/v0.3.0) — 2026-12-28 (МСК / UTC+3)
+
+Первый выпуск на [PyPI](https://pypi.org/project/puskra/0.3.0/) · First release on PyPI.
 
 Изменения с [0.2.0](https://github.com/dimkvin/puskra/commit/871f7f5).
 

@@ -10,6 +10,7 @@ Start with your task. Section 1 is enough for a single script.
 
 | I want to… | Start here |
 |---|---|
+| Choose directories and install Puskra in the terminal | [Setup wizard](#wizard) |
 | Run an existing `main.py` | [1. Minimal project](#script) |
 | Give teammates one launch command after cloning | [2. Git submodule and uv](#team) |
 | Build an application from `src/` | [3. Package and build](#build) |
@@ -17,6 +18,37 @@ Start with your task. Section 1 is enough for a single script.
 | Ship several applications from one repository | [5. Targets](#targets) |
 
 Run commands next to your application's `pyproject.toml`. Relative paths start there. On Windows, use `py -3` in place of `python3`. Only run trusted projects: dependency installation and builds can execute code.
+
+<a id="wizard"></a>
+## Setup wizard
+
+Save [install_puskra.py](https://raw.githubusercontent.com/dimkvin/puskra/main/install_puskra.py) outside your project. Python 3.11+ is required. [Review the code](https://github.com/dimkvin/puskra/blob/main/install_puskra.py) first. If your browser displays text, save it as a `.py` file. Run `python3 -I install_puskra.py` from the download directory. You can skip the manual uv installation below.
+
+1. **Project.** Select the existing application folder or pass `--project "/path/to/project"`.
+2. **Sources.** Select the directory containing the package or `main.py`. The suggested folder is `src/` if present, otherwise the project root.
+3. **Environment.** Select the `.venv` directory itself. Press F2 to type a new path. Existing environments containing `pyvenv.cfg` are preserved.
+4. **uv.** Choose where to store the executable. The default cache option checks `PATH` first. If uv is missing, the wizard verifies the Puskra 0.3.0 wheel with SHA-256 and uses its downloader to fetch uv from PyPI.
+
+Double-click a directory to open it. Press ← to go up, `.` to show hidden folders or F5 to accept the suggestion. In `--plain` mode, Enter accepts a default and `!` cancels. Review the plan and type `y` to confirm. An empty answer cancels installation.
+
+**Changes.** If `puskra` is missing from `PATH` and uv's tool bin directory, the wizard runs `uv tool install --managed-python --python 3.13 "puskra[tui]"`. It leaves an existing command untouched. If needed, [add the `tui` extra](../README.en.md#terminal-dashboard-and-publishing). The project environment is separate. The first `run` prepares application dependencies.
+
+The wizard creates a minimal `pyproject.toml` for source execution if missing. For an existing file with `[project]`, it adds only a missing `[tool.puskra]` `src_path` and keeps the original backup beside the local settings. Review changes before committing. The wizard does not create `main.py` or run your application.
+
+| `[tool.puskra]` key | When to set it |
+|---|---|
+| ◆ `src_path` | Project-relative source directory, e.g. `"src"`. Existing values are preserved. |
+| ○ `venv_dir` | Environment path for the wizard, default `".venv"`. `UV_PROJECT_ENVIRONMENT` takes precedence. |
+| ○ `uv_dir` | Directory for the uv executable, separate from uv's dependency cache. `PUSKRA_UV` selects a specific executable. |
+
+Local paths are saved in `$XDG_CONFIG_HOME/puskra/projects/` (typically `~/.config/puskra/projects/`). Explicit TOML values take precedence over saved answers. Use `--reset` to choose local paths again while retaining TOML and environment overrides.
+
+**Reuse custom paths.** For the published Puskra 0.3.0, use the same script to pass paths through environment variables. From the project directory:
+
+```bash
+python3 -I /path/to/install_puskra.py tui
+python3 -I /path/to/install_puskra.py run
+```
 
 <a id="script"></a>
 ## 1. I have a `main.py`

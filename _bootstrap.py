@@ -277,7 +277,20 @@ def main(package: str, args: List[str]) -> int:
         state_path = new_state_file()
         os.environ[STATE_ENV] = state_path
 
+    local_env = {}
     try:
+        # Установщик хранит пути конкретной машины вне репозитория.
+        # Системному Python не требуется читать TOML для запуска uv.
+        from .install_puskra import project_environment
+
+        root = _env.find_project_root(Path.cwd(), Path(__file__).resolve().parent)
+        if root:
+            try:
+                local_env = project_environment(root)
+            except (OSError, ValueError) as exc:
+                print(f"Проверь локальные настройки Puskra: {exc}. Запусти install_puskra.py --reset.", file=sys.stderr)
+                return 1
+            os.environ.update(local_env)
         code = _one_pass(package, args)
         rounds = 1
 
@@ -313,6 +326,8 @@ def main(package: str, args: List[str]) -> int:
         shell.print("Прервано (Ctrl+C)", shell.palette.BIYellow, shell.fillers.warning)
         return 130
     finally:
+        for key in local_env:
+            os.environ.pop(key, None)
         if state_path is not None:
             os.environ.pop(STATE_ENV, None)
             try:

@@ -19,7 +19,7 @@
   <a href="https://web.tribute.tg/d/X1v"><img src="https://raw.githubusercontent.com/dimkvin/puskra/main/docs/coffee.svg" width="196" alt="Угостить Дмитрия кофе · Поддержать через Tribute"></a>
 </p>
 
-**Добавляешь Puskra в свой проект?** Открой [руководство по настройке](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md): от `main.py` до сборки из `src/`. [English](https://github.com/dimkvin/puskra/blob/main/docs/configuration.en.md)
+**Добавляешь Puskra в свой проект?** [Скачай мастер установки](https://raw.githubusercontent.com/dimkvin/puskra/main/install_puskra.py) или открой [руководство по настройке](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md). [English](https://github.com/dimkvin/puskra/blob/main/docs/configuration.en.md)
 
 [● Обязательно](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#required) · [◆ По условию](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#conditional) · [○ Необязательно](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#optional)
 
@@ -37,6 +37,20 @@ Puskra проверит Git-подмодули, найдёт или скачае
 ## Установка / Installation
 
 **Puskra** (Пу́скра) — «пуск» и «искра». Перед первым выпуском на PyPI мы сменили название, чтобы избежать путаницы с [py-encase](https://github.com/nanigashi-uji/py-encase) — независимым открытым инструментом для переносимых окружений скриптов.
+
+### Мастер установки для проекта
+
+Понадобятся Python 3.11+ и терминал. Сохрани [install_puskra.py](https://raw.githubusercontent.com/dimkvin/puskra/main/install_puskra.py) в папку загрузок, [проверь код](https://github.com/dimkvin/puskra/blob/main/install_puskra.py) и запусти из этой папки:
+
+```bash
+python3 -I install_puskra.py
+```
+
+На Windows используй `py -3 -I install_puskra.py`. Мастер спросит только недостающие пути, покажет план и дождётся подтверждения. Он может скачать uv, установить Puskra с панелью и создать `.venv` без системного pip. Открыть панель можно сразу после установки.
+
+**Проводник:** ↑↓ — выбор, Enter — открыть папку или принять предложенный путь, пробел — выбрать папку, F2 — ввести путь, Esc — отменить. Есть поддержка мыши. Без `curses` или с `--plain` пути вводятся строками. [Какие файлы изменятся и как повторить запуск](https://github.com/dimkvin/puskra/blob/main/docs/configuration.md#wizard).
+
+### Установка вручную
 
 **С панелью и мастером публикации.** [uv](https://docs.astral.sh/uv/getting-started/installation/) установит [Puskra с PyPI](https://pypi.org/project/puskra/) в отдельное окружение со своим Python:
 

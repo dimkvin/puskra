@@ -95,6 +95,10 @@ homename = "MyProject"  # ● build
 # зависит обновление уже установленных версий - менять осторожно)
 
 src_path = "src"  # ● build
+# ○ Только для install_puskra.py: если путь указан, мастер пропустит вопрос.
+# По умолчанию пути конкретной машины сохраняются вне репозитория.
+# venv_dir = ".venv"  # окружение проекта / project environment
+# uv_dir = "~/.cache/puskra/uv"  # каталог исполняемого файла uv / uv executable storage
 # папка с исходниками проекта - так же это папка с файлами регистрации плагинов
 # QtDesigner'а (пример: https://doc.qt.io/qtforpython-6/examples/example_designer_taskmenuextension.html
 # ФАЙЛЫ РЕГИСТРАЦИИ ДОЛЖНЫ БЫТЬ НАЗВАНЫ "register*.py", иначе дизайнер их не видит)

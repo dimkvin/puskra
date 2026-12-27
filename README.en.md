@@ -18,7 +18,7 @@
   <a href="https://web.tribute.tg/d/X1v"><img src="docs/coffee.svg" width="196" alt="Buy Dmitry a coffee via Tribute"></a>
 </p>
 
-**Adding Puskra to an existing project?** Start with the [configuration guide](docs/configuration.en.md): a minimal `pyproject.toml`, Git submodule setup, a `src/` package build and a settings reference.
+**Adding Puskra to an existing project?** [Download the installer](https://raw.githubusercontent.com/dimkvin/puskra/main/install_puskra.py) or start with the [configuration guide](docs/configuration.en.md).
 
 [● Required](docs/configuration.en.md#required) · [◆ Conditional](docs/configuration.en.md#conditional) · [○ Optional](docs/configuration.en.md#optional)
 
@@ -29,6 +29,18 @@ Puskra prepares Python environments, runs applications from source and builds na
 **Puskra** combines the Russian words *пуск* (launch) and *искра* (spark). We changed our name before the first PyPI release to avoid confusion with [py-encase](https://github.com/nanigashi-uji/py-encase), an independent open-source tool for portable script environments.
 
 Run commands from the **application project directory**, next to its `pyproject.toml`. Only run code from repositories you trust. Dependency installation, build hooks and the application can execute arbitrary code.
+
+### Project setup wizard
+
+Use Python 3.11+ in a terminal. Save [install_puskra.py](https://raw.githubusercontent.com/dimkvin/puskra/main/install_puskra.py) to your downloads folder, [review the code](https://github.com/dimkvin/puskra/blob/main/install_puskra.py) and run it from that folder:
+
+```bash
+python3 -I install_puskra.py
+```
+
+On Windows use `py -3 -I install_puskra.py`. The Russian-language wizard asks for missing paths and waits for confirmation. It can fetch uv, install Puskra with dashboard support and create `.venv` without system pip. Opening the dashboard afterwards is optional.
+
+**Folder picker:** ↑↓ to navigate, Enter to open a folder or accept the suggested path, Space to select, F2 to type a path, Esc to cancel. Mouse input is supported. Without `curses`, or with `--plain`, use line prompts. [Files changed and subsequent runs](docs/configuration.en.md#wizard).
 
 ### Standalone command
 

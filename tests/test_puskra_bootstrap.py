@@ -24,7 +24,7 @@ from puskra._console import EXIT_RESTART
 
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
-LAUNCHER_MODULES = ["_console", "_diag", "_sysdeps", "_uv", "_env", "_bootstrap", "_venv"]
+LAUNCHER_MODULES = ["_console", "_diag", "_sysdeps", "_uv", "_env", "_bootstrap", "_venv", "install_puskra"]
 "всё, что работает ДО окружения проекта, на СИСТЕМНОМ (возможно старом) python"
 
 

@@ -103,6 +103,30 @@ puskra run
 
 `init` creates `main.py`, `pyproject.toml`, `README.md` and `.gitignore`. It refuses existing directories. The first `run` prepares the environment. The starter template was inspired by [py-encase](https://github.com/nanigashi-uji/py-encase) and implemented independently for uv.
 
+## Check imports
+
+`puskra deps` parses the project's Python files and compares third-party imports with dependencies declared in `pyproject.toml`, including `[project.optional-dependencies]` and `[dependency-groups]`. It only reads sources and configuration, never prepares the environment, and exits with code `1` when a used module is not declared as a dependency. If the project `.venv` already exists, its package metadata helps map import names to distributions:
+
+```bash
+puskra deps                    # check imports and list missing packages
+puskra deps --unused           # also list declared dependencies with no imports
+puskra deps --path src/app.py  # check only this file or directory (repeatable)
+puskra deps --map mymod=python-my-mod  # map an import to a PyPI package
+puskra deps -v                 # show scanned files and resolved mappings
+puskra deps --json             # machine-readable report for CI
+```
+
+The standard library, local modules and the project's own packages are not dependencies. Environment, cache and build directories (`.venv`, `output`, `build`, `dist`, `__pycache__`), nested projects with their own `pyproject.toml` and Git submodules are skipped. Imports guarded by `try ... except ImportError` or `if TYPE_CHECKING` are marked optional and do not fail the check. Import names are mapped to PyPI distributions using a built-in table (`PIL` → `Pillow`, `cv2` → `opencv-python`, `yaml` → `PyYAML`), installed package metadata and declared dependencies. For unusual cases:
+
+```toml
+[tool.puskra.deps]
+import_map = { mymod = "python-my-mod" }  # or --map mymod=python-my-mod
+ignore = ["win32api"]                     # conditional imports that are not dependencies
+exclude = ["examples", "tools/legacy"]    # skip these files and directories
+```
+
+`--map` applies to a single run and overrides `import_map`. An ambiguous mapping (one import provided by several installed distributions) also exits with code `1`; add an explicit mapping. The import-analysis and dependency-selection idea comes from [py-encase](https://github.com/nanigashi-uji/py-encase); this implementation is built into Puskra and uses only the standard library.
+
 ## Run a module or script
 
 ```bash
@@ -158,6 +182,7 @@ Start with the [annotated configuration](example_pyproject.toml). Set the projec
 
 ```bash
 puskra doctor
+puskra deps                   # check imports against pyproject.toml dependencies
 puskra build                  # compile with Nuitka
 puskra make                   # compile and create an installer
 puskra installer              # package an existing build

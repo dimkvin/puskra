@@ -45,7 +45,7 @@ def _author_bio_from_project(project: dict) -> str:
     return "\n".join(lines)
 
 
-def proj_conf_init():
+def proj_conf_init(quiet: bool = False):
     """Инициализация конфигурации проекта - хаваем параметры из ./pyproject.toml:
     [project] (стандартные PEP 621 поля - name/version/authors/urls/...) +
     [tool.puskra] (всё специфичное для этого инструмента - icon/homename/
@@ -75,15 +75,16 @@ def proj_conf_init():
                 proj_conf = {}
                 return proj_conf
 
-        shell.enable_file_log(file_toml.parent / "output" / "puskra.log")
-        # лог-файл включаем до первого же print, поэтому путь не берём из
-        # output_dir - тот читается из [tool.puskra] чуть НИЖЕ, ещё не готов
+        if not quiet:
+            shell.enable_file_log(file_toml.parent / "output" / "puskra.log")
+            # лог-файл включаем до первого же print, поэтому путь не берём из
+            # output_dir - тот читается из [tool.puskra] чуть НИЖЕ, ещё не готов
 
-        shell.print(
-            f"Обнаружена конфигурация проекта: {file_toml}",
-            shell.palette.Yellow,
-            shell.fillers.caption,
-        )
+            shell.print(
+                f"Обнаружена конфигурация проекта: {file_toml}",
+                shell.palette.Yellow,
+                shell.fillers.caption,
+            )
 
         import tomllib
         # в стандартной библиотеке с Python 3.11 - отдельный пакет не нужен

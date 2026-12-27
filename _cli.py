@@ -32,6 +32,7 @@ from ._core import (
     set_mod_meta,
     shell,
 )
+from ._deps import run_deps
 from ._installer import copy_package_to, deploy_dist_dir, install_package
 from ._preflight import preflight, run_doctor
 from ._submodules import sync_submodules
@@ -138,6 +139,31 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     _venv.add_commands(subparsers)
     init = subparsers.add_parser("init", help="создать проект с main.py и README в новой папке")
     init.add_argument("directory", type=Path, help="новый каталог, например my-app")
+    deps_parser = subparsers.add_parser(
+        "deps",
+        help="найти импорты сторонних пакетов и сверить их с зависимостями в pyproject.toml",
+    )
+    deps_parser.add_argument(
+        "--path",
+        dest="paths",
+        action="append",
+        type=Path,
+        metavar="ПУТЬ",
+        help="проверить только указанный файл или каталог (можно повторять)",
+    )
+    deps_parser.add_argument(
+        "--map",
+        dest="maps",
+        action="append",
+        default=[],
+        metavar="МОДУЛЬ=ПАКЕТ",
+        help="своё соответствие импорта пакету PyPI, например PIL=Pillow",
+    )
+    deps_parser.add_argument(
+        "--unused", action="store_true", help="показать объявленные зависимости, которых нет в импортах"
+    )
+    deps_parser.add_argument("--json", action="store_true", help="вывести полный отчёт в JSON для CI и скриптов")
+    deps_parser.add_argument("-v", "--verbose", action="store_true", help="показать проверенные файлы и сопоставления")
     subparsers.add_parser("tui", help="панель проекта в терминале (puskra[tui])")
     subparsers.add_parser("publish", help="пошаговая публикация на TestPyPI или PyPI (puskra[tui])")
     subparsers.add_parser(
@@ -348,8 +374,10 @@ def _dispatch(argv: list[str]) -> int:
             return 1
         return launch(Path.cwd(), publish=args.command == "publish")
 
-    _core.proj_conf = proj_conf_init()
+    _core.proj_conf = proj_conf_init(quiet=args.command == "deps")
     # Читаем toml с параметрами проекта (в стандартной библиотеке, ставить нечего).
+    # deps - статическая проверка: ей не нужен ни output/puskra.log, ни окружение,
+    # а вывод --json должен оставаться чистым JSON без служебных строк.
     # Присваиваем АТРИБУТ модуля _core, не своё локальное имя: конфигурацию читают
     # все остальные модули пакета, и читают её как _core.proj_conf - импортом
     # имени они получили бы копию ссылки на момент импорта, то есть пустоту
@@ -390,6 +418,9 @@ def _dispatch(argv: list[str]) -> int:
         # один раз на всю команду, не на каждую цель: конвертация общая на проект
 
     match args.command:
+        case "deps":
+            return run_deps(args)
+
         case "run":
             from ._run import run_project
 

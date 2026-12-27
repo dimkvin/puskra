@@ -9,6 +9,7 @@
 - В панели появились праздничные темы `christmas` и `new-year` (F6) и необязательный тихий сигнал об успешной сборке или сверке опубликованных файлов (F1).
 
 - `puskra run` готовит окружение и запускает модуль или скрипт. Аргументы после `--` получает приложение. При ошибке можно посмотреть traceback в отдельном терминале.
+- `puskra deps` статически разбирает импорты проекта и сверяет их с зависимостями в `pyproject.toml` (включая extras и dependency-groups). Есть `--path`, `--map`, `--unused`, `--json` и настройка `[tool.puskra.deps]`. Идея подсказана py-encase.
 - Новое имя проекта — **Puskra**. `puskra init my-app` создаёт новый проект.
 - `puskra tui` открывает панель проекта с выбором темы и списком пакетов. Для панели и мастера публикации нужна дополнительная группа зависимостей `puskra[tui]`.
 - В Git Sync можно сравнить изменения в двух локальных историях, выбрать диапазон и опробовать перенос во временном клоне. Новая ветка создаётся только после подтверждения.
@@ -27,6 +28,7 @@
 - The dashboard adds `christmas` and `new-year` themes (F6) and an optional chime for successful builds and published file verification (F1).
 
 - `puskra run` prepares the environment and runs a module or script. Arguments after `--` go to the application. A separate terminal can display tracebacks.
+- `puskra deps` statically scans project imports and compares them with `pyproject.toml` dependencies (including extras and dependency groups). Supports `--path`, `--map`, `--unused`, `--json` and `[tool.puskra.deps]`. Inspired by py-encase.
 - The project is now **Puskra**. `puskra init my-app` creates a starter project. For earlier Git installations, switch commands and imports to `puskra`, the submodule to `tools/puskra`, configuration sections to `[tool.puskra]` and environment variables to `PUSKRA_`. Refresh the lockfile and environment. Copy theme, sound and email profiles to `~/.config/puskra/` if needed. Saved tokens are not migrated.
 - Install `puskra[tui]` to use the terminal dashboard, themes, package inventory and publishing wizard.
 - Git Sync compares two local histories and previews a patch series in a temporary clone before creating a new branch on confirmation.

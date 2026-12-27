@@ -181,7 +181,7 @@ python3 -m tools.puskra build
 |---|---|
 | Package directory differs from `project.name` for a build | `[tool.puskra]` → `modname`. |
 | Auto-discovery misses your entry point | `[tool.puskra]` → `run`. |
-| Application uses third-party libraries | `[project]` → `dependencies`. Form generation needs `PySide6`. |
+| Application uses third-party libraries | `[project]` → `dependencies`. Form generation needs `PySide6`. Run `puskra deps` to check imports against declared dependencies. |
 | Submodule tools should share the application environment | `[tool.uv.workspace]` → `members` including `tools/puskra`. |
 | Generate form code or build several programs | `[tool.puskra.convert_ui]` with path pairs or one `[[tool.puskra.targets]]` per program. |
 
@@ -216,6 +216,16 @@ python3 -m tools.puskra build
 | ● `icon` | Path to an existing icon for the build and installer. |
 | ○ `output_dir` | Build output directory, default `"output"`. |
 | ○ `deploy_dir` | Existing directory for an extra copy of the result. Copying requires confirmation by default. |
+
+#### ○ `[tool.puskra.deps]` — import/dependency check
+
+`puskra deps` reports third-party imports that are missing from `pyproject.toml`. Usually no configuration is needed: the standard library, local modules, installed metadata and a built-in table (`PIL` → `Pillow`) resolve names automatically. Use these keys for exceptions and unusual import names:
+
+| Key | Purpose |
+|---|---|
+| ○ `import_map` | `"import = package"` table for names that cannot be resolved automatically, e.g. `{ mymod = "python-my-mod" }`. For a single run use `--map mymod=python-my-mod`. |
+| ○ `ignore` | Import names that are not dependencies: optional platform-specific imports or modules provided by the host project environment. |
+| ○ `exclude` | Project-relative files and directories to skip: `["examples", "tools/legacy"]`. |
 
 #### ◆ `[tool.puskra.convert_ui]` — PySide6 forms only
 

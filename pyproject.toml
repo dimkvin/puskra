@@ -31,7 +31,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-tui = ["textual>=3,<9", "twine>=6", "keyring>=25", "packaging>=24"]
+tui = ["textual>=3,<9", "rich>=13", "twine>=6", "keyring>=25", "packaging>=24"]
+dev = ["pytest>=8"]
 nogit = [
     "dulwich",
     # чистый Python git - фолбэк для sync_submodules(), когда системного git нет
@@ -62,6 +63,11 @@ include-package-data = false
 # без src/puskra/ обёртки) - иначе внутреннее "python -m tools.puskra" внутри
 # проектов, где он подключён сабмодулем, перестало бы работать
 package-dir = { puskra = "." }
+
+[tool.puskra.deps]
+# scene/screenshot запускаются в окружении проекта-хоста, где есть его PySide6;
+# самому инструменту PySide6 для работы не нужен
+ignore = ["PySide6"]
 
 [tool.ruff]
 # свои правила линтера, чтобы puskra проверялся одинаково и сам по себе, и внутри

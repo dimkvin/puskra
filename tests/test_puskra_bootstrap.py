@@ -10,6 +10,7 @@ python). Вторая половина - НАСТОЯЩИЙ запуск `python
 """
 
 import ast
+import json
 import os
 import shutil
 import subprocess
@@ -237,6 +238,22 @@ def test_upgrade_without_git_or_network_uses_supplied_uv(mini_project, options):
     assert (mini_project / ".venv" / _env.STAMP_NAME).is_file()
     assert not (mini_project / "missing").exists()
     assert ("uv lock --upgrade" in result.stdout) == (not options)
+
+
+def test_deps_is_static_and_does_not_prepare_project(mini_project):
+    (mini_project / ".gitmodules").write_text(
+        '[submodule "missing"]\npath = missing\nurl = https://example.invalid/missing.git\n', encoding="utf-8"
+    )
+    (mini_project / "app.py").write_text("import yaml\n", encoding="utf-8")
+
+    result = run_puskra(mini_project, "deps", "--json")
+
+    assert result.returncode == 1, result.stdout + result.stderr
+    report = json.loads(result.stdout)
+    assert report["missing"] == [{"package": "pyyaml", "imports": ["yaml"], "files": ["app.py"]}]
+    assert not (mini_project / ".venv").exists()
+    assert not (mini_project / "output").exists()
+    assert not (mini_project / "missing").exists()
 
 
 @needs_uv

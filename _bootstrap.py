@@ -44,9 +44,11 @@ SKIP_ENV = "PUSKRA_NO_BOOTSTRAP"
 
 LEVEL_NONE = 0
 "команде не нужен ни проект, ни окружение (справка, упаковка кода, скриншот, vsix)"
-LEVEL_SUBMODULES = 1
+LEVEL_PROJECT = 1
+"нужен только корень проекта, без git/uv/.venv (статические проверки вроде deps)"
+LEVEL_SUBMODULES = 2
 "нужен проект и git (sync) - но не окружение: команда как раз для того, когда окружения ещё нет"
-LEVEL_ENV = 2
+LEVEL_ENV = 3
 "команде нужен готовый проект: сабмодули, uv, свежий .venv"
 
 COMMAND_LEVELS = {
@@ -77,6 +79,7 @@ COMMAND_LEVELS = {
     "flash": LEVEL_ENV,
     "designer": LEVEL_ENV,
     "doctor": LEVEL_ENV,
+    "deps": LEVEL_PROJECT,
     "scene": LEVEL_ENV,
 }
 """какому уровню подготовки соответствует каждая команда (по имени, включая синонимы).
@@ -173,6 +176,19 @@ def _inside(venv: Path) -> bool:
         return False
 
 
+def _project_only_command(args: List[str], root: Path) -> int:
+    "команда, которой нужен только корень проекта: без git, uv и синхронизации .venv"
+
+    venv = _env.venv_dir(root)
+    python = _env.venv_python(venv)
+    if not _inside(venv) and os.environ.get(READY_ENV) != str(venv) and python.is_file():
+        env = dict(os.environ)
+        env[READY_ENV] = str(venv)
+        script = Path(__file__).resolve().parent / "__main__.py"
+        return subprocess.run([str(python), str(script), *args], env=env).returncode
+    return _run_cli(args)
+
+
 def _one_pass(package: str, args: List[str]) -> int:
     """Один проход: проверить/починить всё, что нужно команде, и выполнить её.
     EXIT_RESTART - что-то починили, надо начинать сначала; иначе - код команды/ошибки"""
@@ -202,6 +218,13 @@ def _one_pass(package: str, args: List[str]) -> int:
 
     os.chdir(root)
     # относительные пути (.venv, pyproject.toml, src/...) дальше везде считаются от корня
+
+    if level == LEVEL_PROJECT:
+        # Статическая проверка исходников не должна тянуть git-сабмодули, uv и
+        # синхронизацию .venv. Готовый .venv проекта используем только чтобы
+        # взять метаданные установленных пакетов (импорт -> дистрибутив)
+        return _project_only_command(args, root)
+
     shell.enable_file_log(root / "output" / "puskra.log")
     _warn_if_sudo()
 

@@ -79,7 +79,7 @@ puskra run
 Убедись, что в `[project]` указана совместимая версия Python, например `requires-python = ">=3.11"`. Добавь Puskra из архива конкретного коммита с поддержкой панели:
 
 ```bash
-uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/ef8300210d12439df2453a7e1fc67ef467021e925d3c64eb17c62977d3ed5347.zip"
+uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/6fb4a182c8f5e11730e9959eccd331e230df0423d3368c6121618daf6440efb5.zip"
 uv run puskra run
 ```
 
@@ -190,10 +190,10 @@ python3 -m tools.puskra build
 
 [● Вернуться к минимуму](#required) · [◆ Проверить условия](#conditional)
 
-<details>
-<summary>Показать / скрыть полный справочник (включая ● и ◆)</summary>
+Раскрой нужные группы настроек. Повторный щелчок по заголовку свернёт группу.
 
-#### `[project]` — сведения о Python-проекте
+<details>
+<summary><code>[project]</code> — сведения о Python-проекте</summary>
 
 | Ключ | Как выбрать |
 |---|---|
@@ -204,7 +204,10 @@ python3 -m tools.puskra build
 | ○ `authors`, `[project.urls].Author` | Данные авторов и адрес для QR-кода. Публикуй только открытые контакты. |
 | ○ `[project.scripts]` | Команды после установки Python-пакета, например `hello = "hello_app.cli:main"`. Для `run` укажи модуль или файл отдельно. |
 
-#### `[tool.puskra]` — запуск и результат сборки
+</details>
+
+<details>
+<summary><code>[tool.puskra]</code> — запуск и результат сборки</summary>
 
 | Ключ | Назначение и значение по умолчанию |
 |---|---|
@@ -217,7 +220,10 @@ python3 -m tools.puskra build
 | ○ `output_dir` | Каталог результатов, по умолчанию `"output"`. |
 | ○ `deploy_dir` | Дополнительная папка для копирования результата. Должна существовать. По умолчанию копирование требует подтверждения. |
 
-#### ○ `[tool.puskra.deps]` — сверка импортов с зависимостями
+</details>
+
+<details>
+<summary>○ <code>[tool.puskra.deps]</code> — сверка импортов с зависимостями</summary>
 
 `puskra deps` находит сторонние импорты и сообщает, каких пакетов нет в `pyproject.toml`. Обычно секция не нужна: стандартная библиотека, локальные модули, установленные метаданные и встроенная таблица (`PIL` → `Pillow`) сопоставляют имена сами. Ключи нужны для исключений и нестандартных имён:
 
@@ -227,7 +233,10 @@ python3 -m tools.puskra build
 | ○ `ignore` | Список модулей, которые не считать зависимостями: условные импорты, доступные только на части платформ, или запускаемые в окружении хоста. |
 | ○ `exclude` | Файлы и каталоги от корня проекта, которые не проверять: `["examples", "tools/legacy"]`. |
 
-#### ◆ `[tool.puskra.convert_ui]` — только для форм PySide6
+</details>
+
+<details>
+<summary>◆ <code>[tool.puskra.convert_ui]</code> — только для форм PySide6</summary>
 
 ```toml
 [tool.puskra.convert_ui]
@@ -236,7 +245,10 @@ python3 -m tools.puskra build
 
 Слева — исходная папка, справа — каталог генерируемого кода. `design/Main.ui` превратится в `src/hello_app/ui/ui_main.py`. Puskra обрабатывает все `.ui` и первый найденный `.qrc` в каждой папке без обхода подпапок. Для каждой подпапки добавь отдельную строку. Генерация работает при `run`, сборке из исходников и `convert_ui`. В зависимостях нужен `PySide6`.
 
-#### ○ `[tool.puskra.nuitka]` — параметры компиляции
+</details>
+
+<details>
+<summary>○ <code>[tool.puskra.nuitka]</code> — параметры компиляции</summary>
 
 | Ключ | Когда менять |
 |---|---|
@@ -249,7 +261,10 @@ python3 -m tools.puskra build
 | ○ `onefile_binary_dirs` | Windows onefile: `{ "vendor_tools" = "Tools" }` помещает EXE и DLL из `vendor_tools` в папку `Tools` при распаковке. |
 | ○ `product_name`, `company_name`, `copyright` | Сведения о бинарнике. По умолчанию используются видимое имя, `installer.vendor_org` и авторы с годом сборки, если заданы. |
 
-#### ● `[tool.puskra.installer]` — для `installer` и `make`; все ключи внутри — ○
+</details>
+
+<details>
+<summary>● <code>[tool.puskra.installer]</code> — для <code>installer</code> и <code>make</code>; все ключи внутри — ○</summary>
 
 ```toml
 [tool.puskra.installer]

@@ -79,7 +79,7 @@ Choose **one** method. In a Git repository, run `git rev-parse --show-object-for
 Specify a compatible Python range in `[project]`, e.g. `requires-python = ">=3.11"`. Add Puskra with dashboard support from a specific commit archive:
 
 ```bash
-uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/ef8300210d12439df2453a7e1fc67ef467021e925d3c64eb17c62977d3ed5347.zip"
+uv add --dev "puskra[tui] @ https://github.com/dimkvin/puskra/archive/6fb4a182c8f5e11730e9959eccd331e230df0423d3368c6121618daf6440efb5.zip"
 uv run puskra run
 ```
 
@@ -190,10 +190,10 @@ python3 -m tools.puskra build
 
 [● Back to required](#required) · [◆ Check conditions](#conditional)
 
-<details>
-<summary>Show / hide the full reference (including ● and ◆)</summary>
+Open only the sections you need. Click a heading again to collapse it.
 
-#### `[project]` — Python project metadata
+<details>
+<summary><code>[project]</code> — Python project metadata</summary>
 
 | Key | How to choose |
 |---|---|
@@ -204,7 +204,10 @@ python3 -m tools.puskra build
 | ○ `authors`, `[project.urls].Author` | Author details and QR code URL. Use public contacts only. |
 | ○ `[project.scripts]` | Installed commands, e.g. `hello = "hello_app.cli:main"`. Select a module or file separately for `run`. |
 
-#### `[tool.puskra]` — running and building
+</details>
+
+<details>
+<summary><code>[tool.puskra]</code> — running and building</summary>
 
 | Key | Purpose and default |
 |---|---|
@@ -217,7 +220,10 @@ python3 -m tools.puskra build
 | ○ `output_dir` | Build output directory, default `"output"`. |
 | ○ `deploy_dir` | Existing directory for an extra copy of the result. Copying requires confirmation by default. |
 
-#### ○ `[tool.puskra.deps]` — import/dependency check
+</details>
+
+<details>
+<summary>○ <code>[tool.puskra.deps]</code> — import/dependency check</summary>
 
 `puskra deps` reports third-party imports that are missing from `pyproject.toml`. Usually no configuration is needed: the standard library, local modules, installed metadata and a built-in table (`PIL` → `Pillow`) resolve names automatically. Use these keys for exceptions and unusual import names:
 
@@ -227,7 +233,10 @@ python3 -m tools.puskra build
 | ○ `ignore` | Import names that are not dependencies: optional platform-specific imports or modules provided by the host project environment. |
 | ○ `exclude` | Project-relative files and directories to skip: `["examples", "tools/legacy"]`. |
 
-#### ◆ `[tool.puskra.convert_ui]` — PySide6 forms only
+</details>
+
+<details>
+<summary>◆ <code>[tool.puskra.convert_ui]</code> — PySide6 forms only</summary>
 
 ```toml
 [tool.puskra.convert_ui]
@@ -236,7 +245,10 @@ python3 -m tools.puskra build
 
 Map each source directory to its generated code directory. `design/Main.ui` becomes `src/hello_app/ui/ui_main.py`. Puskra processes all `.ui` files and the first `.qrc` in each directory. Add subdirectories separately. Generation runs on `run`, builds from source and `convert_ui`. Include `PySide6` in dependencies.
 
-#### ○ `[tool.puskra.nuitka]` — compilation
+</details>
+
+<details>
+<summary>○ <code>[tool.puskra.nuitka]</code> — compilation</summary>
 
 | Key | When to change |
 |---|---|
@@ -249,7 +261,10 @@ Map each source directory to its generated code directory. `design/Main.ui` beco
 | ○ `onefile_binary_dirs` | Windows onefile: `{ "vendor_tools" = "Tools" }` extracts EXEs and DLLs from `vendor_tools` into `Tools` at runtime. |
 | ○ `product_name`, `company_name`, `copyright` | Binary metadata. Defaults use the display name, `installer.vendor_org`, and authors with the build year where available. |
 
-#### ● `[tool.puskra.installer]` — for `installer` and `make`; all keys inside are ○
+</details>
+
+<details>
+<summary>● <code>[tool.puskra.installer]</code> — for <code>installer</code> and <code>make</code>; all keys inside are ○</summary>
 
 ```toml
 [tool.puskra.installer]
